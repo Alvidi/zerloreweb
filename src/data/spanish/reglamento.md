@@ -1,8 +1,18 @@
 # Reglamento ZeroLore
 
-ZeroLore está diseñado para ser flexible, modular y adaptable. Si es la primera vez que juegas, empieza por hacerte con lo básico de las unidades antes de saltar a las armas y las habilidades, y ve añadiendo conceptos a medida que te familiarices con el juego.
+# Bienvenido a ZeroLore
 
-**Este reglamento proporciona una base sólida, pero los jugadores son libres de crear escenarios, campañas y reglas adicionales manteniendo la estructura fundamental del sistema.**
+ZeroLore es un juego de batallas con reglas sencillas que permite utilizar cualquier miniatura, independientemente de su origen, época o temática. Puedes jugar con guerreros, soldados, criaturas, máquinas y vehículos, y crear tus propias historias y ejércitos.
+
+Antes de jugar, los jugadores acuerdan la ambientación de la partida: histórica, fantástica, futurista o una combinación de ellas. Los perfiles de unidad representan distintas formas de combatir. Elige para cada miniatura el perfil que mejor encaje con ella: unos arqueros pueden ser Hostigadores; una catapulta, Artillería; y una criatura enorme, un Monstruo. Cada miniatura utiliza las reglas y los valores del perfil elegido.
+
+## Prepara tu ejército
+
+En la sección **Ejércitos** de la web de ZeroLore puedes consultar las fichas y preparar tu lista. Primero elige tu **Héroe**, obligatorio y único en cada ejército. Después añade las **unidades** y el **equipamiento**, respetando el límite de Valor acordado para la partida.
+
+Si prefieres empezar con una propuesta preparada, encontrarás **plantillas de ejército** que incluyen Héroe, unidades y equipamiento, organizadas alrededor de un plan de juego. Puedes consultar sus fichas y utilizar una plantilla como punto de partida para llevar tus miniaturas a la mesa.
+
+Este reglamento explica las reglas comunes del juego. A partir de ellas, los jugadores pueden crear sus propios escenarios, campañas y narrativas.
 
 ---
 
@@ -86,7 +96,7 @@ Cada arma tiene un perfil que indica cómo se resuelve su ataque: Ataques, Preci
 
 **Ataques:** número de dados que se lanzan; cada dado es un disparo o golpe independiente. En las cartas se indica como **1D**, **2D**, **3D**…: 1D es un dado, 2D son dos dados, y así sucesivamente. Si pone **1D3**, **1D6** o **2D6**, el número de dados es variable: primero se tira ese dado para saber cuántos ataques hace la unidad esa vez. Si además lleva un número sumado, como **1D6+1** o **2D6+3**, ese número se suma al resultado. *Por ejemplo, con 2D6+3, si sacas un 7, la unidad hace 10 ataques.*
 
-**Alcance:** distancia máxima en pulgadas a la que puede atacar un arma a distancia. Las armas cuerpo a cuerpo no tienen este valor: atacan al llegar al contacto tras cargar, salvo que una regla propia permita hacerlo de otra forma.
+**Alcance:** distancia máxima en pulgadas a la que puede atacar un arma a distancia. Las armas cuerpo a cuerpo no tienen este valor: atacan en contacto con el enemigo, al cargar o al continuar un combate, salvo que una regla propia permita hacerlo de otra forma.
 
 **Precisión:** resultado mínimo en cada dado para impactar.
 
@@ -209,7 +219,7 @@ Al Correr o Cargar, se tira **un solo 1D6** para toda la escuadra y se suma al M
 
 Para elegir a una escuadra como objetivo basta con que **uno de sus integrantes** sea visible y esté al alcance.
 
-Cuando la escuadra ataca, sus integrantes del mismo tipo suman sus dados en **un solo ataque** contra el mismo objetivo. Las habilidades de las armas se aplican a ese ataque conjunto, sin multiplicar su efecto por el número de integrantes. Por ejemplo, el dado adicional de **Pesada** o **Disparo certero** se añade una sola vez al ataque de la escuadra cuando se cumplen sus condiciones. Si incluye un Héroe, este resuelve su ataque después y por separado *(ver Héroes en escuadras)*. A distancia, solo pueden atacar los integrantes que tengan línea de visión y alcance. Cuando una escuadra carga, basta con que un integrante llegue al contacto: todos sus integrantes pueden participar en el ataque cuerpo a cuerpo, resolviendo el ataque del Héroe por separado. Después de resolver todos los ataques, **toda la escuadra** se separa 1" del defensor.
+Cuando la escuadra ataca, sus integrantes del mismo tipo suman sus dados en **un solo ataque** contra el mismo objetivo. Las habilidades de las armas se aplican a ese ataque conjunto, sin multiplicar su efecto por el número de integrantes. Por ejemplo, el dado adicional de **Pesada** o **Disparo certero** se añade una sola vez al ataque de la escuadra cuando se cumplen sus condiciones. Si incluye un Héroe, este resuelve su ataque después y por separado *(ver Héroes en escuadras)*. A distancia, solo pueden atacar los integrantes que tengan línea de visión y alcance. Cuando una escuadra carga o continúa un combate, basta con que **un integrante esté en contacto** con el objetivo: todos sus integrantes pueden participar en el ataque cuerpo a cuerpo, resolviendo el ataque del Héroe por separado. Después de resolver todos los ataques, las unidades que sobrevivan **permanecen en contacto**, salvo que una habilidad las separe. Si un integrante está en contacto con un enemigo, **toda la escuadra** se considera en combate, incluido el Héroe que la acompañe: no puede disparar ni ser objetivo de disparos. Para retirarse, todos sus integrantes deben salir del contacto siguiendo las reglas de Retirarse del combate.
 
 {{squadAttackDiagram}}
 
@@ -318,13 +328,15 @@ Una unidad activada **no puede volver a activarse** ese turno. Para llevar el co
 
 ## Opciones de activación
 
-Cada vez que una unidad se activa, elige **una** de estas tres opciones:
+Cada vez que una unidad se activa sin estar en contacto con enemigos, elige **una** de estas tres opciones:
 
 - **Avanzar:** se mueve hasta su **Movimiento** y después puede **disparar**. También puede quedarse quieta y disparar.
 - **Correr:** tira 1D6 y se mueve hasta su **Movimiento + el resultado**. No puede atacar.
 - **Cargar:** elige una unidad enemiga, tira 1D6 y se mueve hasta su **Movimiento + el resultado** hacia ella para atacarla cuerpo a cuerpo *(ver Combate cuerpo a cuerpo)*.
 
-Disparar después de moverse no tiene ninguna penalización, salvo que una regla diga lo contrario.
+Si la unidad empieza su activación en contacto con un enemigo, puede **quedarse y atacar cuerpo a cuerpo** o **retirarse usando únicamente su Movimiento**, según se explica en Combate cuerpo a cuerpo. Las habilidades y el Equipamiento que ocupan toda la activación se utilizan en lugar de estas opciones y siguen sus propias condiciones.
+
+Disparar después de moverse no tiene ninguna penalización, salvo que una regla diga lo contrario. **Retirarse del combate impide atacar durante el resto de esa fase.**
 
 {{activationOptionsDiagram}}
 
@@ -340,7 +352,7 @@ Estas reglas se aplican siempre que una opción de activación o una regla permi
 
 ## Moverse
 
-Al Avanzar, Correr o Cargar, la unidad se mueve en cualquier dirección y puede rodear obstáculos, pero nunca a **menos de 1"** de una unidad enemiga, salvo al Cargar.
+Al Avanzar, Correr o Cargar, la unidad se mueve en cualquier dirección y puede rodear obstáculos. Fuera de una carga, no puede acercarse a **menos de 1"** de una unidad enemiga. Si ya está en contacto con un enemigo, puede alejarse siguiendo las reglas de **Retirarse del combate**. Los desplazamientos causados por habilidades siguen sus propias condiciones.
 
 ## Terreno y obstáculos
 
@@ -360,7 +372,7 @@ Las unidades de rol Pesado y Fuego pesado no pueden trepar *(ver Roles)*.
 
 Todo ataque, a distancia o cuerpo a cuerpo, se resuelve igual y siempre en este orden:
 
-1. **Elegir objetivo.** Una unidad enemiga dentro del Alcance del arma. A distancia hace falta además línea de visión; cuerpo a cuerpo, haber llegado al contacto con la carga. Solo se puede atacar a un objetivo, salvo que una regla diga lo contrario.
+1. **Elegir objetivo.** Una unidad enemiga dentro del Alcance del arma. A distancia hace falta además línea de visión y que ni el atacante ni el objetivo estén en contacto con enemigos; cuerpo a cuerpo, estar en contacto con el objetivo, ya sea tras cargar o al continuar un combate. Solo se puede atacar a un objetivo, salvo que una regla diga lo contrario.
 2. **Tirar los dados de ataque.** Tantos como indique el valor de Ataques del arma.
 3. **Impactar.** Cada dado que iguale o supere la **Precisión** del arma impacta; los demás fallan.
 4. **Defensa.** El defensor tira un dado por cada impacto. Cada resultado que iguale o supere su **Defensa**, con la cobertura y los demás modificadores aplicados *(ver Modificadores)*, bloquea ese impacto.
@@ -378,6 +390,8 @@ Las unidades atacan a distancia con el arma a distancia de su perfil.
 
 Al **Avanzar**, la unidad puede realizar un ataque a distancia. Para hacerlo necesita **línea de visión** con el objetivo y que esté dentro del **Alcance** de su arma. El ataque se resuelve con la **Secuencia de ataque**.
 
+Una unidad en contacto con un enemigo **no puede disparar ni ser objetivo de disparos**. Cuando deja de estar en contacto con todos sus enemigos, vuelve a poder ser objetivo de disparos. Si se ha retirado voluntariamente durante esa fase, no puede atacar durante el resto de ella. Los disparos adicionales o fuera de la activación concedidos por habilidades o Equipamiento también respetan estas restricciones.
+
 ### Línea de visión
 
 Una unidad tiene línea de visión si, desde **cualquier punto del cuerpo de la miniatura** (no desde el arma ni la peana), puede ver **cualquier parte** de la miniatura objetivo. Las unidades ven en **360 grados**: la orientación de la miniatura no importa.
@@ -388,7 +402,7 @@ Hay dos cosas que siempre cortan la línea de visión: la **escenografía de blo
 
 ## Combate cuerpo a cuerpo
 
-La **única forma de atacar cuerpo a cuerpo es Cargar**. Fuera de una carga, ninguna unidad puede acercarse a **menos de 1"** de una unidad enemiga, y cualquier movimiento que acabe en contacto con un enemigo es una carga.
+El combate cuerpo a cuerpo se libra **peana con peana**. Para entrar en contacto con un enemigo hay que **Cargar**, salvo que una habilidad o un Equipamiento indique otra cosa. Una vez en contacto, las unidades permanecen combatiendo hasta que una sea eliminada, se retire o un efecto las separe.
 
 ### Cargar
 
@@ -396,11 +410,29 @@ Primero elige la unidad enemiga a la que carga y después tira **1D6**: puede de
 
 ### Ataque cuerpo a cuerpo
 
-Al llegar al contacto, la unidad ataca con su arma cuerpo a cuerpo siguiendo la **Secuencia de ataque**. Después **se separa 1"** del defensor y su activación termina. Ninguna unidad se queda enganchada.
+Al llegar al contacto, la unidad ataca con su arma cuerpo a cuerpo siguiendo la **Secuencia de ataque**. El defensor tira su Defensa, pero **no devuelve automáticamente el ataque**, salvo que una habilidad o un Equipamiento se lo permita. Después de resolver todos los ataques, la activación termina y, si ambas unidades sobreviven, **permanecen en contacto**.
 
-*Ejemplo: tus Infantes (Movimiento 5") cargan contra unos Hostigadores (Defensa 4+) a 6". Tiran 1D6 y sacan un 3: pueden moverse hasta 8", así que llegan. Atacan y tiran sus 3 dados con Precisión 3+: sacan 1, 4 y 5, así que impactan dos. Los Hostigadores tiran Defensa por esos dos impactos: sacan 2 y 5, y bloquean uno, así que pierden 1 Vida. Después tus Infantes se apartan 1".*
+*Ejemplo: tus Infantes (Movimiento 5") cargan contra unos Hostigadores (Defensa 4+) a 6". Tiran 1D6 y sacan un 3: pueden moverse hasta 8", así que llegan. Atacan con sus 3 dados de Precisión 3+ y, tras aplicar Implacable, consiguen dos impactos. Los Hostigadores tiran Defensa: sacan 2 y 5, bloquean uno y pierden 1 Vida. Si decides no usar Empujón, ambas unidades permanecen peana con peana.*
 
 {{chargeDiagram}}
+
+### Continuar el combate
+
+Si una unidad empieza su activación en contacto con enemigos, puede quedarse y realizar **un ataque cuerpo a cuerpo** contra una de las unidades con las que esté en contacto. No se desplaza ni necesita volver a tirar la distancia de carga. Este ataque **no cuenta como una nueva carga**, por lo que no activa los efectos que solo se aplican al Cargar. Después de resolverlo, su activación termina y las unidades supervivientes permanecen en contacto.
+
+### Retirarse del combate
+
+Una unidad en contacto con enemigos puede abandonar voluntariamente el combate moviéndose **hasta su Movimiento normal**, sin añadir 1D6. Debe seguir las reglas normales de terreno y terminar a **1" o más de todas las unidades enemigas**. Si no tiene espacio o Movimiento suficiente para terminar fuera del combate, no puede retirarse. En una escuadra, todos sus integrantes deben poder salir y mantener la coherencia.
+
+Retirarse **consume toda la activación**. La unidad no puede Correr, Cargar, disparar, atacar cuerpo a cuerpo ni realizar ninguna otra acción en esa activación. Además, **no puede atacar durante el resto de esa fase**, aunque una habilidad o un Equipamiento le permita atacar fuera de su activación.
+
+{{retreatDiagram}}
+
+### Desplazamientos por habilidades
+
+Una habilidad que empuja, arrastra o teletransporta una unidad puede hacer que entre en contacto o que salga de él, según indique su efecto. **Ser desplazada por una habilidad no cuenta como retirarse voluntariamente** y no impone por sí solo la prohibición de atacar durante el resto de la fase. Si la habilidad ocupa toda la activación de quien la usa, sigue consumiéndola.
+
+Cuando un efecto separa por completo a una unidad de todos sus enemigos, esta deja de estar en combate y puede volver a ser objetivo de disparos. Si el efecto desplaza a una escuadra, desplaza al conjunto manteniendo su coherencia.
 
 ## Cobertura
 

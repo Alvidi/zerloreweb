@@ -40,14 +40,14 @@ export const ARMY_STYLES = [
         equipmentPlan: "El Cargador extra permite disparar dos veces en una activación. La Bomba de humo protege a tus tiradores de un disparo enemigo.",
         builds: {
           70: { units: [["hostigadores", 4], ["armas-pesadas", 2], ["bastion", 1]], equipment: [["cargador-extra", 1], ["bomba-de-humo", 1]], supportPlan: "El Bastión refuerza la defensa de los puestos y puede responder al fuego enemigo." },
-          150: { units: [["hostigadores", 8], ["armas-pesadas", 4], ["bastion", 3], ["explorador", 2]], equipment: [["cargador-extra", 2], ["bomba-de-humo", 2]], supportPlan: "Los Bastiones sostienen los puestos y los Exploradores se adelantan para disputar otros. Los Exploradores actúan individualmente." },
-          200: { units: [["hostigadores", 8], ["armas-pesadas", 4], ["bastion", 4], ["explorador", 2], ["artilleria", 2]], equipment: [["cargador-extra", 3], ["bomba-de-humo", 3]], supportPlan: "Los Bastiones sostienen los puestos y los Exploradores se adelantan individualmente. La Artillería aporta fuego desde retaguardia: no puede moverse ni aporta Valor a los puestos." },
+          150: { units: [["hostigadores", 8], ["armas-pesadas", 4], ["bastion", 3], ["explorador", 2]], equipment: [["cargador-extra", 2], ["bomba-de-humo", 2]], supportPlan: "Los Bastiones sostienen los puestos y los Exploradores se adelantan para disputar otros." },
+          200: { units: [["hostigadores", 8], ["armas-pesadas", 4], ["bastion", 4], ["explorador", 2], ["artilleria", 2]], equipment: [["cargador-extra", 3], ["bomba-de-humo", 3]], supportPlan: "Los Bastiones sostienen los puestos y los Exploradores se adelantan. La Artillería aporta fuego desde retaguardia: no puede moverse ni aporta Valor a los puestos." },
         },
       },
       {
         name: "Tomar y defender",
         hero: "heroe-centinela",
-        plan: "Los Exploradores se adelantan para disputar puestos. Los Hostigadores llegan después para sostenerlos con el apoyo del Centinela. Los Exploradores siempre actúan individualmente.",
+        plan: "Los Exploradores se adelantan para disputar puestos. Los Hostigadores llegan después para sostenerlos con el apoyo del Centinela.",
         equipmentPlan: "El Cargador extra refuerza una activación de disparo. Las Bombas de humo ayudan a conservar las tropas que están ocupando los puestos.",
         builds: {
           70: { units: [["hostigadores", 4], ["explorador", 2], ["bastion", 2]], equipment: [["cargador-extra", 1], ["bomba-de-humo", 1]], supportPlan: "Los Bastiones refuerzan la defensa de los puestos conquistados." },

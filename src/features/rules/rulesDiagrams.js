@@ -263,12 +263,12 @@ const lineOfSight = figure(
 /* ── Cargar ─────────────────────────────────────────────────────────────────
    "elige la unidad enemiga a la que carga y después tira 1D6: puede desplazarse
    hasta su Movimiento + el resultado"; "Si alcanza al objetivo... lo ataca con su
-   arma de cuerpo a cuerpo. Si no llega, se queda donde haya llegado"; "Después se
-   separa 1" del defensor y su activación termina".
+   arma de cuerpo a cuerpo. Si no llega, se queda donde haya llegado"; si ambas
+   unidades sobreviven, permanecen en contacto y la activación termina.
    El ejemplo (Movimiento 5", un 3 en el dado, enemigo a 6") es el del reglamento. */
 const charge = figure(
-  'Cargar: tirar, llegar, atacar y separarse',
-  'Una carga que llega, ataca y se aparta, y otra que se queda corta',
+  'Cargar: tirar, llegar, atacar y permanecer en contacto',
+  'Una carga que llega y mantiene el contacto, y otra que se queda corta',
   664,
   `
   ${head('Cargar', 'Elige el objetivo, tira 1D6 y mueve hasta Movimiento + el resultado.')}
@@ -290,11 +290,10 @@ const charge = figure(
   })}
 
   ${row(372, 132, {
-    num: '3', title: 'Se separa 1"',
-    lines: [{ t: 'Después se aparta 1" y su activación' }, { t: 'termina. Nadie se queda enganchado.' }],
-    draw: `${base(120, 450, C.act)}${base(214, 450, C.enemy)}
-      ${dim(137, 450, 197, 450, '1"', -12)}
-      ${cap(167, 488, 'combate terminado', C.soft)}`,
+    num: '3', title: 'Permanecen en contacto',
+    lines: [{ t: 'Si sobreviven, siguen peana con peana.' }, { t: 'No disparan ni reciben disparos.' }],
+    draw: `${base(160, 450, C.act)}${base(194, 450, C.enemy)}
+      ${cap(177, 488, 'continúan en combate', C.act)}`,
   })}
 
   ${row(516, 132, {
@@ -304,6 +303,57 @@ const charge = figure(
       ${dim(149, 594, 251, 594, 'no alcanza', -12)}
       ${cap(130, 632, 'se queda aquí', C.ko)}`,
   })}`,
+)
+/* ── Retirarse del combate ──────────────────────────────────────────────────
+   Movimiento normal, sin 1D6; termina a 1" o más de todos los enemigos.
+   Consume la activación e impide atacar durante el resto de esa fase.
+   Sin espacio o Movimiento suficiente para salir, no puede retirarse.       */
+const retreat = figure(
+  'Retirarse del combate',
+  'Una unidad abandona el contacto con su Movimiento normal y queda al menos a una pulgada del enemigo; otra no tiene salida',
+  688,
+  `
+  ${head('Retirarse del combate', 'Salir consume la activación: usa solo Movimiento, sin tirar 1D6.')}
+
+  ${row(76, 132, {
+    num: '1', title: 'Empieza en contacto',
+    lines: [{ t: 'La unidad decide retirarse del combate.' }, { t: 'Parte de una posición peana con peana.' }],
+    draw: `${base(160, 154, C.act)}${base(194, 154, C.enemy)}
+      ${cap(177, 192, 'en contacto', C.act)}`,
+  })}
+
+  ${row(220, 164, {
+    num: '2', title: 'Retirada válida',
+    lines: [
+      { t: 'Mueve hasta su Movimiento normal.' },
+      { t: 'Sin 1D6: no puede Correr.' },
+      { t: 'Termina a 1" o más de todo enemigo.' },
+    ],
+    draw: `${ghost(240, 308)}${base(274, 308, C.enemy)}
+      <line x1="219" y1="308" x2="119" y2="308" stroke="${C.act}" stroke-width="2.5" marker-end="url(#zl-shot)"/>
+      ${base(98, 308, C.act)}
+      ${cap(168, 282, 'hasta Movimiento', C.act)}
+      ${dim(115, 348, 257, 348, '1" o más', -10)}
+      ${cap(98, 374, 'se retira', C.act)}`,
+  })}
+
+  ${row(396, 152, {
+    tone: 'ko', ok: false, title: 'Sin salida válida',
+    lines: [
+      { t: 'Si no hay hueco o no alcanza una' },
+      { t: 'posición válida, no puede retirarse.' },
+      { t: 'Permanece en contacto.', cls: 'zl-lab', fill: C.ko },
+    ],
+    draw: `${base(166, 482, C.act)}
+      ${base(132, 482, C.enemy)}${base(200, 482, C.enemy)}
+      ${base(166, 448, C.enemy)}${base(166, 516, C.enemy)}
+      ${cross(270, 476, 12)}
+      ${cap(270, 516, 'sin hueco', C.ko)}`,
+  })}
+
+  ${note(560, 'Consume la activación', 'Al retirarse, no hace nada más ni ataca el resto de esa fase.')}
+
+  ${note(624, 'En escuadra', 'Todos los integrantes deben salir y mantener la coherencia.')}`,
 )
 /* ── Cobertura ──────────────────────────────────────────────────────────────
    Escenografía de cobertura: "la peana en contacto con el elemento, y este tiene
@@ -507,7 +557,7 @@ const attackSequence = figure(
 
   ${row(76, 96, {
     num: '1', title: 'Elegir objetivo',
-    lines: [{ t: 'Dentro del Alcance. A distancia, a la vista;' }, { t: 'cuerpo a cuerpo, en contacto tras cargar.' }],
+    lines: [{ t: 'Dentro del Alcance. A distancia, a la vista;' }, { t: 'cuerpo a cuerpo, peana con peana.' }],
   })}
 
   ${row(184, 96, {
@@ -533,16 +583,16 @@ const attackSequence = figure(
   ${note(616, 'Habilidades', 'Directo se salta el paso 3; Golpe crítico y Perforante cambian el 4; Ráfaga, Pesada y Disparo certero suman dados.')}`,
 )
 /* ── Opciones de activación ─────────────────────────────────────────────────
-   "Cada vez que una unidad se activa, elige una de estas tres opciones: Avanzar
+   "Sin contacto enemigo, la unidad elige una de estas tres opciones: Avanzar
    (se mueve hasta su Movimiento y después puede disparar), Correr (tira 1D6 y se
    mueve hasta su Movimiento + el resultado; no puede atacar) y Cargar (elige un
    enemigo, tira 1D6 y se mueve hasta Movimiento + el resultado para atacarlo)". */
 const activationOptions = figure(
-  'Las tres opciones de activación',
+  'Opciones de activación fuera del combate',
   'Avanzar y disparar, Correr o Cargar',
   568,
   `
-  ${head('Opciones de activación', 'Al activarse, la unidad elige una de las tres.')}
+  ${head('Opciones de activación', 'Sin contacto enemigo, la unidad elige una de las tres.')}
 
   ${row(76, 132, {
     tone: 'plain', ok: null, title: 'Avanzar',
@@ -574,7 +624,7 @@ const activationOptions = figure(
       ${cap(291, 480, 'ataca cuerpo a cuerpo', C.act)}`,
   })}
 
-  ${note(508, 'Una sola opción', 'Avanzar, Correr o Cargar: la unidad elige una y su activación termina.')}`,
+  ${note(508, 'En contacto', 'Ataca cuerpo a cuerpo o retírate con Movimiento normal, sin atacar.')}`,
 )
 /* ── Vidas en escuadras ─────────────────────────────────────────────────────
    "Los impactos no bloqueados de un ataque se suman en un único total, que el
@@ -976,8 +1026,8 @@ const equipmentTiming = figure(
 /* ── Atacar con una escuadra ────────────────────────────────────────────────
    "sus integrantes del mismo tipo suman sus dados en un solo ataque
    contra el mismo objetivo. A distancia, solo aportan dados los integrantes que
-   tengan línea de visión y alcance. Cuando una escuadra carga, basta con que un
-   integrante llegue al contacto... Después, toda la escuadra se separa 1".    */
+   tengan línea de visión y alcance. Al cargar o continuar un combate, basta con
+   que un integrante esté en contacto. Si sobreviven, permanecen en contacto.    */
 const squadAttack = figure(
   'Cómo ataca una escuadra',
   'Los acompañantes atacan juntos; el Héroe ataca después al mismo objetivo',
@@ -986,9 +1036,9 @@ const squadAttack = figure(
   ${head('Atacar con una escuadra', 'Los acompañantes atacan juntos; el Héroe resuelve su ataque después.')}
 
   ${row(76, 150, {
-    tone: 'plain', ok: null, title: 'Cargar con la escuadra',
+    tone: 'plain', ok: null, title: 'Combatir con la escuadra',
     lines: [
-      { t: 'Basta con que un integrante llegue al' },
+      { t: 'Basta con que un integrante esté en' },
       { t: 'contacto para que todos puedan atacar.' },
     ],
     draw: `${captainBase(100, 138)}${base(100, 178, C.ally)}${base(140, 158, C.ally)}
@@ -1008,7 +1058,7 @@ const squadAttack = figure(
 
   ${note(386, 'A distancia', 'Solo aportan dados los integrantes con línea de visión y alcance.')}
 
-  ${note(450, 'Tras la carga', 'Tras ambos ataques, toda la escuadra se separa 1" del defensor.')}
+  ${note(450, 'En contacto', 'La escuadra permanece en combate: no dispara ni recibe disparos.')}
 
   ${note(514, 'Pesada y Disparo certero', 'Cada habilidad añade su dado al ataque conjunto, una sola vez.')}`,
 )
@@ -1114,5 +1164,6 @@ export const RULES_DIAGRAMS = {
   attackSequenceDiagram: attackSequence,
   lineOfSightDiagram: lineOfSight,
   chargeDiagram: charge,
+  retreatDiagram: retreat,
   coverDiagram: cover,
 }

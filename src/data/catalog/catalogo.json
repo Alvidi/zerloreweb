@@ -66,7 +66,7 @@
         "movimiento": "5\"",
         "vidas": 3,
         "defensa": "4+",
-        "escuadra": 5,
+        "escuadra": 6,
         "valor": 5
       },
       "habilidad": "Atrincherado",
@@ -98,7 +98,7 @@
         "movimiento": "5\"",
         "vidas": 3,
         "defensa": "4+",
-        "escuadra": 5,
+        "escuadra": 6,
         "valor": 7
       },
       "habilidad": "Empujón",
@@ -175,12 +175,12 @@
       "id": "explorador",
       "nombre": "Explorador",
       "rol": "Movilidad",
-      "descripcion": "Infantería solitaria y rápida para hacerse con objetivos. Se adelanta al resto del ejército.",
+      "descripcion": "Infantería rápida para hacerse con objetivos. Se adelanta al resto del ejército.",
       "perfil": {
         "movimiento": "7\"",
         "vidas": 3,
         "defensa": "4+",
-        "escuadra": null,
+        "escuadra": 4,
         "valor": 6
       },
       "habilidad": "Avanzadilla",
@@ -212,7 +212,7 @@
         "movimiento": "10\"",
         "vidas": 3,
         "defensa": "4+",
-        "escuadra": 3,
+        "escuadra": 4,
         "valor": 8
       },
       "habilidad": "Brinco",

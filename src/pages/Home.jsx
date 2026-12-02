@@ -32,7 +32,7 @@ function WavingFlag({ paused }) {
   return (
     <svg ref={svgRef} className="landing-flag" viewBox="0 0 1672 941" aria-hidden="true" focusable="false">
       <defs>
-        <filter id={`${id}-wind`} filterUnits="userSpaceOnUse" x="810" y="180" width="50" height="90">
+        <filter id={`${id}-wind`} filterUnits="userSpaceOnUse" x="605" y="470" width="110" height="80">
           <feTurbulence type="fractalNoise" baseFrequency="0.025 0.035" numOctaves="1" seed="8" result="wind">
             <animate attributeName="baseFrequency" values="0.025 0.035;0.018 0.065;0.025 0.035" dur="5.8s" repeatCount="indefinite" />
           </feTurbulence>
@@ -41,8 +41,8 @@ function WavingFlag({ paused }) {
           </feDisplacementMap>
         </filter>
         <filter id={`${id}-soft-edge`}><feGaussianBlur stdDeviation="1.4" /></filter>
-        <mask id={`${id}-cloth`} maskUnits="userSpaceOnUse" x="810" y="180" width="50" height="90">
-          <rect x="819" y="188" width="29" height="65" rx="4" fill="white" filter={`url(#${id}-soft-edge)`} />
+        <mask id={`${id}-cloth`} maskUnits="userSpaceOnUse" x="605" y="470" width="110" height="80">
+          <path d="M622 482 C648 490 673 499 700 500 L674 511 L680 535 C657 524 640 517 622 516Z" fill="white" filter={`url(#${id}-soft-edge)`} />
         </mask>
       </defs>
       <image href={heroImage} width="1672" height="941" filter={`url(#${id}-wind)`} mask={`url(#${id}-cloth)`} />
@@ -89,8 +89,8 @@ function Home() {
                   className="landing-spell-spark"
                   key={index}
                   style={{
-                    left: `${65.4 + (index * 1.7) % 8}%`,
-                    top: `${20 + (index % 5) * 2}%`,
+                    left: `${39.5 + (index * 1.7) % 9}%`,
+                    top: `${18.5 + (index % 5) * 1.7}%`,
                     '--spark-size': `${3.2 + (index % 3) * 0.8}px`,
                     '--spark-drift': `${(index % 2 ? -1 : 1) * 22}px`,
                     animationDelay: `${index * -0.65}s`,

@@ -14,16 +14,16 @@ const UNIT_SPECIALTIES = [
     es: { name: 'Atrincherado', description: 'Mientras esta unidad esté en cobertura, mejora en 1 la Precisión de sus ataques a distancia.' },
   },
   {
-    es: { name: 'Empujón', description: 'Después de resolver los ataques cuerpo a cuerpo, si el objetivo sobrevive, puedes alejarlo hasta 3" en línea recta desde los Infantes, siempre que haya espacio.' },
+    es: { name: 'Empujón', description: 'Después de resolver todos los ataques cuerpo a cuerpo de la unidad, incluido el del Héroe que la acompañe, si el objetivo sobrevive, puedes empujarlo 3" en línea recta alejándolo de los Infantes. Si no puede recorrer las 3", se desplaza hasta donde permita el espacio; si no puede desplazarse, permanece donde está. Si el objetivo es una escuadra, se desplaza toda ella manteniendo la coherencia.' },
   },
   {
     es: { name: 'Contra-disparo', description: 'Una vez por turno, cuando la primera unidad enemiga le dispara y sobrevive, puede dispararle de vuelta si la tiene a su alcance y en línea de visión. Este disparo no gana el dado extra de Pesada.' },
   },
   {
-    es: { name: 'Cadena', description: 'Ocupa toda la activación. Una unidad enemiga a 6" o menos es arrastrada hasta el contacto y recibe su ataque cuerpo a cuerpo. Después, el Paladín se separa 1".' },
+    es: { name: 'Cadena', description: 'Ocupa toda la activación. Una unidad enemiga a 6" o menos es arrastrada hasta el contacto y recibe su ataque cuerpo a cuerpo. Si ambas unidades sobreviven, permanecen en contacto.' },
   },
   {
-    es: { name: 'Avanzadilla', description: 'Puede desplegarse a 9" de un puesto de mando aliado. Esta unidad no puede formar parte de una escuadra.' },
+    es: { name: 'Avanzadilla', description: 'Puede desplegarse a 9" de un puesto de mando aliado.' },
   },
   {
     es: { name: 'Brinco', description: 'Esta unidad puede ascender en diagonal al moverse, sin necesidad de tocar la base del obstáculo. No puede terminar su movimiento sobre otras miniaturas ni en lugares donde no pueda sostenerse.' },
@@ -47,7 +47,7 @@ const UNIT_SPECIALTIES = [
     es: { name: 'Fuego de apoyo', description: 'Una vez por turno, cuando otra unidad aliada situada a 6" o menos dispare durante su activación, esta unidad puede abrir fuego contra el mismo objetivo, siempre que esté a su alcance y en línea de visión. Puede hacerlo aunque ya se haya activado.' },
   },
   {
-    es: { name: 'Curación', description: 'Ocupa toda la activación. Una unidad aliada a 3" o menos recupera 1 Vida. No puede curarse a sí misma.' },
+    es: { name: 'Curación', description: 'Ocupa toda la activación. Una unidad aliada a 3" o menos recupera 1D6 Vida. No puede curarse a sí misma.' },
   },
   {
     es: { name: 'Telequinesis', description: 'Ocupa toda la activación y mueve una unidad enemiga a 12" o menos hasta 3". No puede dejarla a menos de 1" de otra unidad.' },
