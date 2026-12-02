@@ -2110,7 +2110,7 @@ button {
   position: relative;
   width: 100%;
   max-width: 1120px;
-  height: clamp(160px, 20vw, 220px);
+  height: clamp(180px, 22vw, 260px);
   margin: 0 0 24px;
   overflow: hidden;
   border: 1px solid rgba(200, 170, 104, 0.2);
@@ -2119,12 +2119,12 @@ button {
   box-shadow: 0 26px 58px rgba(0, 0, 0, 0.3);
 }
 
-.rules-hero-banner img {
+.rules-html .rules-hero-banner img {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: 70% 20%;
+  object-position: 70% 26%;
   transform: scale(1.18);
   transform-origin: right 24%;
 }
