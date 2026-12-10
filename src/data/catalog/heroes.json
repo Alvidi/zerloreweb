@@ -2,7 +2,7 @@
   "heroes": [
     {
       "id": "heroe-el-iluminado",
-      "nombre": "El iluminado",
+      "nombre": "El Iluminado",
       "rol": "Héroe, Especial",
       "descripcion": "Guía espiritual que devuelve a la batalla a los que caen a su lado.",
       "perfil": {
@@ -103,7 +103,7 @@
     },
     {
       "id": "heroe-guardian-campeon",
-      "nombre": "Guardián campeón",
+      "nombre": "Guardián Campeón",
       "rol": "Héroe, Élite",
       "descripcion": "Muralla viviente que atrae todos los golpes.",
       "perfil": {
@@ -235,7 +235,7 @@
     },
     {
       "id": "heroe-el-elegido",
-      "nombre": "El elegido",
+      "nombre": "El Elegido",
       "rol": "Héroe, Élite",
       "descripcion": "Se sacrifica para que sus hermanos no fallen.",
       "perfil": {
@@ -301,7 +301,7 @@
     },
     {
       "id": "heroe-cazadora-furtiva",
-      "nombre": "Cazadora furtiva",
+      "nombre": "Cazadora Furtiva",
       "rol": "Héroe, Movilidad",
       "descripcion": "Rastreadora que marca a sus presas para el resto del ejército.",
       "perfil": {
@@ -420,7 +420,7 @@
     },
     {
       "id": "heroe-caballero-de-la-muerte",
-      "nombre": "Caballero de la muerte",
+      "nombre": "Caballero de la Muerte",
       "rol": "Héroe, Movilidad",
       "descripcion": "Siempre llega antes que nadie. Cuando el enemigo despierta, ya está ahí.",
       "perfil": {
@@ -464,7 +464,7 @@
         "valor": 70
       },
       "habilidad": "Todo para uno",
-      "habilidad_descripcion": "Es la única unidad de tu ejército; el resto de tu Valor solo puede gastarse en Equipamiento. Puede disparar dos veces en su activación, a la misma o a distinta unidad.",
+      "habilidad_descripcion": "Es la única unidad de tu ejército; el resto de tu Valor solo puede gastarse en Equipamiento. Puede disparar dos veces en su activación, a la misma o a distinta unidad. Este Héroe puede conquistar puestos de mando.",
       "armas": {
         "disparo": {
           "ataques": "2D6+3",
@@ -486,7 +486,7 @@
     },
     {
       "id": "heroe-el-inepto",
-      "nombre": "El inepto",
+      "nombre": "El Inepto",
       "rol": "Héroe, Soldado",
       "descripcion": "Un líder sin talento ni carisma. Al menos sale barato.",
       "perfil": {

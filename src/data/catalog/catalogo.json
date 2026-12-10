@@ -150,7 +150,7 @@
       "id": "paladin",
       "nombre": "Paladín",
       "rol": "Élite",
-      "descripcion": "Élite de CaC, muy blindada. Correcta en Disparo.",
+      "descripcion": "Élite de CaC, muy blindada. Sin arma a distancia.",
       "perfil": {
         "movimiento": "5\"",
         "vidas": 5,

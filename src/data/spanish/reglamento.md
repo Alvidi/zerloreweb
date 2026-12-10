@@ -76,7 +76,7 @@ Cada unidad tiene un **perfil** que define sus capacidades en el campo de batall
 
 **Movimiento.** Distancia máxima, en pulgadas, que la unidad recorre al **Avanzar**. Al **Correr** o **Cargar** se le suma **1D6**.
 
-**Vidas.** Cuánto aguanta la unidad. Cada impacto que no se bloquea le quita **1 Vida**, y cuando llega a **0** se retira del juego como destruida. Para llevar la cuenta vale cualquier sistema: marcadores, una hoja de registro o lo que prefieran los jugadores.
+**Vidas.** Cuánto aguanta la unidad. Cada impacto que no se bloquea le quita **1 Vida**, y cuando llega a **0** se retira del juego como destruida. Para llevar la cuenta vale cualquier sistema: marcadores, una hoja de registro o lo que prefieran los jugadores. Una unidad que recupera Vidas **nunca puede tener más de las que indica su perfil**.
 
 **Defensa.** Resultado mínimo en 1D6 para bloquear un impacto. *Por ejemplo, con 4+ se bloquea con 4, 5 o 6.*
 
@@ -185,7 +185,7 @@ El Capitán es el último de los integrantes de su tipo en recibir impactos no b
 
 Si se juega con el modo de escuadras, un **Héroe** puede formar parte de una escuadra de **su mismo rol**. Al montar la lista, indica qué escuadra lo acompaña: todos sus acompañantes deben ser de **un único tipo de unidad** cuyo perfil permita formar escuadras. El Héroe conserva su propio perfil y sus habilidades. Cada integrante conserva las restricciones de su rol. El conjunto forma **una sola unidad** y comparte una misma activación.
 
-El Héroe **no cuenta para el máximo de Escuadra** de sus acompañantes: se añade a ellos. Por ejemplo, una unidad con Escuadra 5 puede formar un grupo de **cinco acompañantes más el Héroe**, seis miniaturas en total.
+El Héroe **no cuenta para el máximo de Escuadra** de sus acompañantes: se añade a ellos. Por ejemplo, una unidad con Escuadra 6 puede formar un grupo de **seis acompañantes más el Héroe**, siete miniaturas en total.
 
 Si el Héroe usa una habilidad que **ocupa toda la activación**, la consume para **toda la escuadra**: ninguno de sus integrantes puede realizar otras acciones durante esa activación.
 
@@ -251,6 +251,8 @@ El equipamiento son ventajas de un solo uso que el ejército compra antes de la 
 - **Al recibir un ataque:** se usa cuando una unidad enemiga ataca a la unidad, a distancia o cuerpo a cuerpo, aunque sea la fase del rival.
 
 Cada equipamiento se usa **una sola vez**. Después se descarta y no puede volver a utilizarse.
+
+**Cuántos se pueden llevar y usar.** Puedes comprar tantos equipamientos como quieras, también varias copias del mismo, siempre que tengas Valor para pagarlos. Pero se usan **de uno en uno**: una unidad solo puede usar **un equipamiento en cada Momento**. No se pueden sumar dos en el mismo ataque, ni dos al recibir el mismo ataque.
 
 {{equipmentTimingDiagram}}
 
@@ -342,7 +344,7 @@ Disparar después de moverse no tiene ninguna penalización, salvo que una regla
 
 ## Fin del turno
 
-Cuando todos los jugadores han jugado su fase, el turno termina. Se resuelven los efectos que indiquen hacerlo al final del turno, se calcula el **control de los puestos de mando** y se cuentan los puntos. La puntuación, las condiciones de victoria y la preparación de la partida se detallan en el documento de **Misiones**.
+Cuando todos los jugadores han jugado su fase, el turno termina. Se resuelven los efectos que indiquen hacerlo al final del turno, se calcula el **control de los puestos de mando** y se cuentan los puntos. La puntuación, las condiciones de victoria y la preparación de la partida se detallan en cada **modo de juego**.
 
 ---
 
@@ -466,7 +468,7 @@ ZeroLore es agnóstico en cuanto a miniaturas, pero se recomienda usar peanas pr
 
 | Tipo de unidad | Peana recomendada |
 | --- | --- |
-| Milicia, Hostigadores, Infantes, Explorador, Psíquico, Soporte | 25 – 32 mm redonda |
+| Milicia, Alimañas, Hostigadores, Infantes, Explorador, Psíquico, Soporte | 25 – 32 mm redonda |
 | Héroe, Asaltante | 32 – 40 mm redonda (ovalada para caballería) |
 | Bastión, Paladín, Armas Pesadas | 40 – 50 mm redonda |
 | Monstruos | 60 – 100 mm redonda u ovalada |

@@ -17,7 +17,7 @@
     {
       "id": "refuerzos",
       "nombre": "Refuerzos",
-      "descripcion": "Puedes sacar un refuerzo extra en una escuadra o en un puesto de mando extra.",
+      "descripcion": "En esta fase de despliegue, una escuadra recibe un segundo refuerzo de su mismo tipo, o un puesto de mando que controles despliega una segunda unidad de la Reserva.",
       "accion": "Fase de despliegue",
       "valor": 3
     },
@@ -108,7 +108,7 @@
     {
       "id": "contraataque",
       "nombre": "Contraataque",
-      "descripcion": "Cuando una unidad enemiga ataca a esta unidad y sobrevive, puede atacarla de vuelta con su arma (a distancia o cuerpo a cuerpo, la que corresponda), aunque ya se haya activado.",
+      "descripcion": "Cuando una unidad enemiga ataca a esta unidad y esta sobrevive, puede atacarla de vuelta con su arma (a distancia o cuerpo a cuerpo, la que corresponda), aunque ya se haya activado.",
       "accion": "Al recibir un ataque",
       "valor": 3
     }
