@@ -41,7 +41,7 @@
       "armas": {
         "disparo": {
           "ataques": "1D",
-          "alcance": "12\"",
+          "alcance": "18\"",
           "precision": "5+",
           "habilidades_arma": [
             "Fiable"
@@ -186,7 +186,7 @@
       "habilidad": "Avanzadilla",
       "armas": {
         "disparo": {
-          "ataques": "2D",
+          "ataques": "1D",
           "alcance": "36\"",
           "precision": "3+",
           "habilidades_arma": [
@@ -241,11 +241,11 @@
       "rol": "Pesado",
       "descripcion": "Criatura enorme que solo lucha cuerpo a cuerpo.",
       "perfil": {
-        "movimiento": "5\"",
+        "movimiento": "7\"",
         "vidas": 6,
         "defensa": "4+",
         "escuadra": null,
-        "valor": 17
+        "valor": 15
       },
       "habilidad": "Furia creciente",
       "armas": {
@@ -255,7 +255,7 @@
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
-            "Fiable"
+            "Ráfaga"
           ]
         }
       }
@@ -408,7 +408,8 @@
           "alcance": "32\"",
           "precision": "4+",
           "habilidades_arma": [
-            "Pesada"
+            "Pesada",
+            "Perforante"
           ]
         },
         "cuerpo_a_cuerpo": {
@@ -468,7 +469,7 @@
       "habilidad": "Telequinesis",
       "armas": {
         "disparo": {
-          "ataques": "1D6+1",
+          "ataques": "1D3+1",
           "alcance": "18\"",
           "precision": "—",
           "habilidades_arma": [

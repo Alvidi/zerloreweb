@@ -2,14 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import UnitFichaCard from '../features/generator/components/UnitFichaCard.jsx'
-import ItemFichaCard from '../features/generator/components/ItemFichaCard.jsx'
 import { useImageCrop } from '../features/generator/imageCrop.js'
 import ImageCropModal from '../features/generator/components/ImageCropModal.jsx'
 import FitTitle from '../features/generator/components/FitTitle.jsx'
 import ArmyTemplates from '../features/generator/components/ArmyTemplates.jsx'
 import { getArmyTemplates } from '../features/generator/armyTemplates.js'
 import { useArmyDraft } from '../features/generator/ArmyDraftContext.jsx'
-import objetosData from '../data/items/objetos.json'
 import { getUnitClassBadgeSrc, getUnitClassToken } from '../features/generator/unitTypeBadges.js'
 import {
   HEROES,
@@ -20,8 +18,6 @@ import {
   isHeroe,
 } from '../features/generator/catalogUtils.js'
 
-const itemIcon = getUnitClassBadgeSrc('equipamiento')
-
 const FICHA_CARD_W = 1536
 const FICHA_CARD_H = 1024
 const EXPORT_PAGE_W = 1240  // A4 vertical (folio) ~210mm × 5.9px/mm
@@ -31,13 +27,8 @@ const EXPORT_GAP = 24       // ~4mm entre fichas
 // Las fichas son apaisadas, así que en un A4 vertical se imprimen giradas 90°:
 // 4 por folio en una rejilla de 2×2 que aprovecha el alto de la hoja (~139 mm
 // de lado largo). Hay que girar el folio para leerlas.
-// Las cartas de equipamiento van rectas a tamaño carta (~95 mm), 6 por folio en 2×3.
 const CARDS_PER_PAGE = 4
 const CARD_COLUMNS = 2
-const ITEM_CARDS_PER_PAGE = 6
-const ITEM_CARD_COLUMNS = 2
-const EXPORT_CARD_W_MM = 95
-const EXPORT_PX_PER_MM = EXPORT_PAGE_W / 210
 const EXPORT_RASTER_SCALE = 2
 
 /** "Nombre (especialidad)" → { base: 'Nombre', especialidad: 'especialidad' }. */
@@ -125,7 +116,7 @@ const waitForPrintReady = async (elements = []) => {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))))
 }
 
-const renderExportPageCanvas = async (cardCanvases, { variant = 'unidad', scale = EXPORT_RASTER_SCALE } = {}) => {
+const renderExportPageCanvas = async (cardCanvases, { scale = EXPORT_RASTER_SCALE } = {}) => {
   const pageCanvas = document.createElement('canvas')
   pageCanvas.width = EXPORT_PAGE_W * scale
   pageCanvas.height = EXPORT_PAGE_H * scale
@@ -136,11 +127,9 @@ const renderExportPageCanvas = async (cardCanvases, { variant = 'unidad', scale 
   ctx.fillStyle = '#f8f5ed'
   ctx.fillRect(0, 0, EXPORT_PAGE_W, EXPORT_PAGE_H)
 
-  // Las fichas de unidad, giradas 90° para que 4 llenen el folio; las cartas de
-  // equipamiento, rectas y a tamaño carta.
-  const isItemPage = variant === 'objeto'
-  const cols = isItemPage ? ITEM_CARD_COLUMNS : CARD_COLUMNS
-  const rows = Math.ceil((isItemPage ? ITEM_CARDS_PER_PAGE : CARDS_PER_PAGE) / cols)
+  // Las fichas van giradas 90° para que 4 llenen el folio.
+  const cols = CARD_COLUMNS
+  const rows = Math.ceil(CARDS_PER_PAGE / cols)
   const gap = EXPORT_GAP
   const aspect = FICHA_CARD_W / FICHA_CARD_H
   const availableWidth = EXPORT_PAGE_W - EXPORT_MARGIN * 2 - gap * (cols - 1)
@@ -148,16 +137,8 @@ const renderExportPageCanvas = async (cardCanvases, { variant = 'unidad', scale 
 
   // Hueco que ocupa cada ficha sobre el papel. Girada, el lado largo de la
   // ficha es el alto del hueco, así que la proporción se invierte.
-  let slotWidth
-  let slotHeight
-  if (isItemPage) {
-    slotWidth = Math.min(availableWidth / cols, Math.round(EXPORT_CARD_W_MM * EXPORT_PX_PER_MM))
-    slotHeight = Math.floor(Math.min(availableHeight / rows, slotWidth / aspect))
-    slotWidth = Math.round(slotHeight * aspect)
-  } else {
-    slotWidth = Math.floor(Math.min(availableWidth / cols, availableHeight / rows / aspect))
-    slotHeight = Math.round(slotWidth * aspect)
-  }
+  const slotWidth = Math.floor(Math.min(availableWidth / cols, availableHeight / rows / aspect))
+  const slotHeight = Math.round(slotWidth * aspect)
 
   const marginX = Math.round((EXPORT_PAGE_W - cols * slotWidth - gap * (cols - 1)) / 2)
   const marginY = Math.round((EXPORT_PAGE_H - rows * slotHeight - gap * (rows - 1)) / 2)
@@ -167,11 +148,6 @@ const renderExportPageCanvas = async (cardCanvases, { variant = 'unidad', scale 
     const row = Math.floor(index / cols)
     const x = marginX + col * (slotWidth + gap)
     const y = marginY + row * (slotHeight + gap)
-
-    if (isItemPage) {
-      ctx.drawImage(cardCanvas, x, y, slotWidth, slotHeight)
-      return
-    }
 
     // Girada: se dibuja centrada en su hueco con el alto y el ancho cambiados.
     ctx.save()
@@ -233,12 +209,11 @@ const isOnlyUnitHero = (heroId) => getUnidad(heroId)?.habilidad === ONLY_UNIT_AB
 function Generador() {
   const { t } = useI18n()
 
-  const { armySelections, setArmySelections, selectedItems, setSelectedItems, activeGeneratorSection, setActiveGeneratorSection, selectionCounterRef } = useArmyDraft()
-  const [activeItemFicha, setActiveItemFicha] = useState(null)
+  const { armySelections, setArmySelections, activeGeneratorSection, setActiveGeneratorSection, selectionCounterRef } = useArmyDraft()
   const [openCatalogKey, setOpenCatalogKey] = useState('')
   const [variantByFamily, setVariantByFamily] = useState({})   // familia → id de la variante elegida
   const [openArmyUid, setOpenArmyUid] = useState('')
-  // Qué PDF se está montando: 'ejercito', 'catalogo-heroes', 'catalogo-unidades', 'catalogo-objetos' o ninguno.
+  // Qué PDF se está montando: 'ejercito', 'catalogo-heroes', 'catalogo-unidades' o ninguno.
   const [printJob, setPrintJob] = useState(null)
   const isArmyPrintPreviewOpen = printJob !== null
   const [armyDownloadError, setArmyDownloadError] = useState('')
@@ -269,23 +244,15 @@ function Generador() {
 
   const armyUnitEntries = armyEntries
 
-  const activeItems = objetosData.objetos
-
-  // Un objeto sin Valor todavía (Notion lo deja en blanco) no suma nada.
-  const selectedItemsTotalValue = Object.entries(selectedItems).reduce((sum, [itemId, count]) => {
-    const item = activeItems.find((candidate) => candidate.id === itemId)
-    return sum + (Number(item?.valor) || 0) * count
-  }, 0)
-
   const currentArmyTotalValue = useMemo(
-    () => armyEntries.reduce((sum, item) => sum + item.total, 0) + selectedItemsTotalValue,
-    [armyEntries, selectedItemsTotalValue],
+    () => armyEntries.reduce((sum, item) => sum + item.total, 0),
+    [armyEntries],
   )
 
   // Sin Héroe no hay ejército: es lo primero que se elige y hace falta para descargar.
   const chosenHeroId = armySelections.find((selection) => isHeroe(selection.unidadId))?.unidadId || ''
   const armyHasHero = Boolean(chosenHeroId)
-  // Ese Héroe es la única unidad de su ejército: el resto del Valor va a Equipamiento.
+  // Ese Héroe es la única unidad de su ejército.
   const heroAllowsUnits = !isOnlyUnitHero(chosenHeroId)
 
   /** Se agrupan en la lista las unidades idénticas (mismo tipo y misma escuadra). */
@@ -305,20 +272,12 @@ function Generador() {
     return Array.from(groups.values())
   }, [armyUnitEntries])
 
-  // En el PDF del ejército van primero los Héroes, como al montar la lista, y al
-  // final las cartas de equipamiento: una carta por copia, para poder descartarlas
-  // de una en una al usarlas.
+  // En el PDF del ejército van primero los Héroes, como al montar la lista.
   const armyExportEntries = useMemo(
-    () => [
-      ...armyUnitGroups
-        .map(({ item, count, totalValue }) => ({ ...item, _count: count, total: totalValue }))
-        .sort((a, b) => Number(isHeroe(b.entry.unidadId)) - Number(isHeroe(a.entry.unidadId))),
-      ...activeItems
-        .flatMap((item) => Array.from({ length: selectedItems[item.id] || 0 }, (_, copy) => (
-          { uid: `objeto-${item.id}-${copy}`, kind: 'objeto', item }
-        ))),
-    ],
-    [armyUnitGroups, activeItems, selectedItems],
+    () => armyUnitGroups
+      .map(({ item, count, totalValue }) => ({ ...item, _count: count, total: totalValue }))
+      .sort((a, b) => Number(isHeroe(b.entry.unidadId)) - Number(isHeroe(a.entry.unidadId))),
+    [armyUnitGroups],
   )
 
   /** Catálogo completo, al margen del ejército montado: una descarga para Héroes y otra para unidades. */
@@ -327,27 +286,17 @@ function Generador() {
     .filter((item) => item.entry)
   const catalogHeroEntries = useMemo(() => buildCatalogEntries(HEROES), [])
   const catalogUnitEntries = useMemo(() => buildCatalogEntries(UNIDADES), [])
-  const catalogItemEntries = useMemo(
-    () => objetosData.objetos.map((item) => ({ uid: `catalogo-objeto-${item.id}`, kind: 'objeto', item })),
-    [],
-  )
 
   const exportEntries = {
     'catalogo-unidades': catalogUnitEntries,
     'catalogo-heroes': catalogHeroEntries,
-    'catalogo-objetos': catalogItemEntries,
   }[printJob] || armyExportEntries
 
-  // Los folios no mezclan tamaños: primero las fichas (4 por folio) y luego las
-  // cartas de equipamiento (6 por folio).
-  const armyExportPages = useMemo(() => {
-    const fichas = exportEntries.filter((item) => item.kind !== 'objeto')
-    const cartas = exportEntries.filter((item) => item.kind === 'objeto')
-    return [
-      ...chunkItems(fichas, CARDS_PER_PAGE).map((entries) => ({ variant: 'unidad', entries })),
-      ...chunkItems(cartas, ITEM_CARDS_PER_PAGE).map((entries) => ({ variant: 'objeto', entries })),
-    ]
-  }, [exportEntries])
+  // Cuatro fichas por folio.
+  const armyExportPages = useMemo(
+    () => chunkItems(exportEntries, CARDS_PER_PAGE).map((entries) => ({ entries })),
+    [exportEntries],
+  )
 
   const unitCountById = useMemo(() => {
     const counts = new Map()
@@ -413,7 +362,7 @@ function Generador() {
 
   const handleApplyTemplate = (proposal) => {
     if (!proposal) return
-    // Resuelve otra vez tropas y equipo con los datos actuales del catálogo.
+    // Resuelve otra vez las tropas con los datos actuales del catálogo.
     const currentProposal = ['balanced', 'shooting', 'assault', 'vehicles']
       .flatMap((style) => getArmyTemplates(style, proposal.budget))
       .find((candidate) => candidate.key === proposal.key)
@@ -423,7 +372,6 @@ function Generador() {
       kind: 'unidad', unidadId: unit.id, imageDataUrl: '',
     })))
     setArmySelections(selections)
-    setSelectedItems(Object.fromEntries(currentProposal.equipment.map(({ item, count }) => [item.id, count])))
     setArmyDownloadError('')
     setOpenArmyUid('')
     setActiveGeneratorSection('army')
@@ -431,25 +379,7 @@ function Generador() {
 
   const handleResetCurrentArmy = () => {
     setArmySelections([])
-    setSelectedItems({})
     setArmyDownloadError('')
-  }
-
-  // Sin tope: el equipamiento son cartas de un solo uso que se descartan al
-  // jugarlas, así que lo único que limita cuántas llevas es el Valor del ejército.
-  const handleAddItem = (itemId) => {
-    setSelectedItems((prev) => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }))
-  }
-
-  const handleRemoveItem = (itemId) => {
-    setSelectedItems((prev) => {
-      const count = prev[itemId] || 0
-      if (count <= 1) {
-        const { [itemId]: _removed, ...rest } = prev
-        return rest
-      }
-      return { ...prev, [itemId]: count - 1 }
-    })
   }
 
   // ── Imagen ──────────────────────────────────────────────────────────────
@@ -497,7 +427,7 @@ function Generador() {
           if (!canvas) throw new Error(`Missing export card capture: ${cardKey}`)
           cardCanvases.push(canvas)
         }
-        capturedPageCanvases.push(await renderExportPageCanvas(cardCanvases, { variant: page.variant }))
+        capturedPageCanvases.push(await renderExportPageCanvas(cardCanvases))
       }
 
       if (!capturedPageCanvases.length) {
@@ -520,7 +450,6 @@ function Generador() {
       const fileName = {
         'catalogo-unidades': 'zerolore-unidades.pdf',
         'catalogo-heroes': 'zerolore-heroes.pdf',
-        'catalogo-objetos': 'zerolore-equipamiento.pdf',
       }[printJob] || 'zerolore-ejercito.pdf'
       doc.save(fileName)
       if (!cancelled) setPrintJob(null)
@@ -678,15 +607,6 @@ function Generador() {
               >
                 {t('generator.factionUnits')}
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeGeneratorSection === 'items'}
-                className={`generator-section-tab${activeGeneratorSection === 'items' ? ' active' : ''}`}
-                onClick={() => setActiveGeneratorSection('items')}
-              >
-                {t('generator.items')}
-              </button>
               <span className="generator-tab-separator" aria-hidden="true">|</span>
               <button
                 type="button"
@@ -704,9 +624,8 @@ function Generador() {
             {activeGeneratorSection === 'templates' && (
               <ArmyTemplates
                 onApply={handleApplyTemplate}
-                hasArmy={armySelections.length > 0 || Object.keys(selectedItems).length > 0}
+                hasArmy={armySelections.length > 0}
                 onViewUnit={(unidadId) => setOpenCatalogKey(`unidad:${unidadId}`)}
-                onViewEquipment={setActiveItemFicha}
               />
             )}
 
@@ -783,69 +702,6 @@ function Generador() {
               </div>
             ) : null}
 
-            {activeGeneratorSection === 'items' ? (
-              <div className="generator-subsection generator-listing-field">
-                <div className="unit-list-section">
-                  <div className="unit-list-section-head">
-                    <p className="unit-list-section-label">{t('generator.items')}</p>
-                    {renderCatalogDownload('catalogo-objetos', t('generator.downloadItems'),
-                      t('generator.itemsPdfHint').replace('{count}', String(catalogItemEntries.length)))}
-                  </div>
-                  <div className="unit-list">
-                    {activeItems.map((item) => {
-                      const itemCount = selectedItems[item.id] || 0
-                      return (
-                        <article key={item.id} className={`unit-card${itemCount > 0 ? ' is-in-army' : ''}`}>
-                          <div className="unit-card-header">
-                            <div className="unit-card-summary">
-                              <span className="unit-card-thumb-wrap" aria-hidden="true">
-                                <span className="unit-card-thumb-frame">
-                                  <span className="unit-card-thumb-canvas">
-                                    <img className="unit-card-thumb fallback" src={itemIcon} alt="" />
-                                  </span>
-                                </span>
-                              </span>
-                              <div className="unit-card-heading">
-                                <div className="unit-card-title-row">
-                                  <FitTitle as="h4" maxFontSize={16} minFontSize={8}>{item.nombre}</FitTitle>
-                                </div>
-                                {/* Cuándo se usa: en una línea, encoge si no cabe ("Fase de despliegue"). */}
-                                {/* Si Notion no dice cuándo, la línea queda vacía pero ocupa su sitio: todas las tarjetas miden igual. */}
-                                <FitTitle className="unit-card-type unit-type-equipment unit-card-oneline" maxFontSize={12.8} minFontSize={8}>
-                                  {item.accion || '\u00a0'}
-                                </FitTitle>
-                                <div className="unit-card-inline-value">
-                                  {item.valor === null ? '—' : `${item.valor} ${t('generator.valueUnit')}`}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="unit-card-header-actions">
-                              <button type="button" className="ghost small" onClick={() => setActiveItemFicha(item)}>
-                                {t('generator.viewCard')}
-                              </button>
-                              <div className="unit-add-controls">
-                                <CountStepper
-                                  count={itemCount}
-                                  onAdd={() => handleAddItem(item.id)}
-                                  onRemove={() => handleRemoveItem(item.id)}
-                                  addLabel={`${t('generator.add')} ${item.nombre}`}
-                                  removeLabel={`${t('generator.delete')} ${item.nombre}`}
-                                  format={(value) => String(value)}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                          <FitTitle as="p" axis="y" className="unit-card-blurb is-fit" maxFontSize={12.16} minFontSize={9}>
-                            {item.descripcion}
-                          </FitTitle>
-                        </article>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
             {activeGeneratorSection === 'army' ? (
               <div id="current-army-panel" className="generator-subsection generator-listing-field army-inline-panel">
                 <div className="army-inline-head">
@@ -911,60 +767,12 @@ function Generador() {
                   </div>
                 ) : null)}
 
-                {Object.keys(selectedItems).length > 0 ? (
-                  <div className="army-modal-section">
-                    <p className="army-modal-section-label">{t('generator.items')}</p>
-                    <div className="army-list army-list-compact">
-                      {activeItems.filter((item) => (selectedItems[item.id] || 0) > 0).map((item) => {
-                        const count = selectedItems[item.id]
-                        return (
-                          <article key={item.id} className="unit-card army-unit">
-                            <div className="unit-card-header army-unit-header">
-                              <div className="unit-card-summary army-unit-summary">
-                                <div className="unit-card-thumb-wrap army-unit-image-wrap">
-                                  <img className="unit-card-thumb fallback" src={itemIcon} alt="" />
-                                </div>
-                                <div className="unit-card-heading">
-                                  <FitTitle className="unit-card-type unit-card-type-title unit-type-equipment">{item.nombre}</FitTitle>
-                                  <div className="unit-card-inline-value">
-                                    {item.valor === null ? '—' : `${item.valor * count} ${t('generator.valueUnit')}`}
-                                  </div>
-                                  {item.accion ? (
-                                    <div className="army-unit-stats">
-                                      <span>{item.accion}</span>
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-                              <div className="unit-card-header-actions army-unit-actions">
-                                <button type="button" className="ghost small" onClick={() => setActiveItemFicha(item)}>
-                                  {t('generator.viewCard')}
-                                </button>
-                                <div className="unit-add-controls">
-                                  <CountStepper
-                                    count={count}
-                                    onAdd={() => handleAddItem(item.id)}
-                                    onRemove={() => handleRemoveItem(item.id)}
-                                    addLabel={`${t('generator.add')} ${item.nombre}`}
-                                    removeLabel={`${t('generator.delete')} ${item.nombre}`}
-                                    format={(value) => String(value)}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                          </article>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ) : null}
-
-                {!armyEntries.length && !Object.keys(selectedItems).length ? (
+                {!armyEntries.length ? (
                   <p className="empty-state">{t('generator.noUnitsYet')}</p>
                 ) : null}
 
                 {/* Sin Héroe no se descarga: se avisa justo donde se intenta. */}
-                {(armyEntries.length || Object.keys(selectedItems).length) && !armyHasHero ? (
+                {armyEntries.length && !armyHasHero ? (
                   <p className="army-hero-hint" role="status">
                     {t('generator.needsHero')}{' '}
                     <button type="button" className="army-hero-hint-link" onClick={() => setActiveGeneratorSection('heroes')}>
@@ -1041,48 +849,17 @@ function Generador() {
               {page.entries.map((item, cardIndex) => (
                 <div key={`army-export-${item.uid}`} className="army-export-sheet-slot" data-army-export-slot={item.uid}>
                   <div className="army-export-card-host">
-                    {item.kind === 'objeto' ? (
-                      <ItemFichaCard
-                        ref={(node) => setArmyCardRef(`unit-${pageIndex}-${item.uid || cardIndex}`, node)}
-                        item={item.item}
-                      />
-                    ) : (
-                      <UnitFichaCard
-                        ref={(node) => setArmyCardRef(`unit-${pageIndex}-${item.uid || cardIndex}`, node)}
-                        entry={item.entry}
-                        imageDataUrl={item.imageDataUrl}
-                      />
-                    )}
+                    <UnitFichaCard
+                      ref={(node) => setArmyCardRef(`unit-${pageIndex}-${item.uid || cardIndex}`, node)}
+                      entry={item.entry}
+                      imageDataUrl={item.imageDataUrl}
+                    />
                   </div>
                 </div>
               ))}
             </div>
           ))}
         </div>
-      ) : null}
-
-      {/* Ficha de un objeto de equipamiento */}
-      {activeItemFicha && typeof document !== 'undefined' ? createPortal(
-        <div
-          className="mision-ficha-modal-overlay"
-          onClick={() => setActiveItemFicha(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItemFicha.nombre}
-        >
-          <div className="mision-ficha-modal-content" onClick={(event) => event.stopPropagation()}>
-            <div className="mision-ficha-modal-bar">
-              <button
-                type="button"
-                className="mision-ficha-modal-close"
-                onClick={() => setActiveItemFicha(null)}
-                aria-label={t('generator.close')}
-              >×</button>
-            </div>
-            <ItemFichaCard item={activeItemFicha} />
-          </div>
-        </div>,
-        document.body,
       ) : null}
 
       {/* Modal de recorte de imagen */}

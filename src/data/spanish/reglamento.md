@@ -8,9 +8,9 @@ Antes de jugar, los jugadores acuerdan la ambientación de la partida: históric
 
 ## Prepara tu ejército
 
-En la sección **Ejércitos** de la web de ZeroLore puedes consultar las fichas y preparar tu lista. Primero elige tu **Héroe**, obligatorio y único en cada ejército. Después añade las **unidades** y el **equipamiento**, respetando el límite de Valor acordado para la partida.
+En la sección **Ejércitos** de la web de ZeroLore puedes consultar las fichas y preparar tu lista. Primero elige tu **Héroe**, obligatorio y único en cada ejército. Después añade las **unidades**, respetando el límite de Valor acordado para la partida.
 
-Si prefieres empezar con una propuesta preparada, encontrarás **plantillas de ejército** que incluyen Héroe, unidades y equipamiento, organizadas alrededor de un plan de juego. Puedes consultar sus fichas y utilizar una plantilla como punto de partida para llevar tus miniaturas a la mesa.
+Si prefieres empezar con una propuesta preparada, encontrarás **plantillas de ejército** que incluyen Héroe y unidades, organizadas alrededor de un plan de juego. Puedes consultar sus fichas y utilizar una plantilla como punto de partida para llevar tus miniaturas a la mesa.
 
 Este reglamento explica las reglas comunes del juego. A partir de ellas, los jugadores pueden crear sus propios escenarios, campañas y narrativas.
 
@@ -48,7 +48,7 @@ Algunas reglas **mejoran** o **empeoran** estos valores. Mejorar en 1 significa 
 
 ## Prioridad de reglas
 
-En ZeroLore hay dos tipos de reglas: las **reglas generales** de este reglamento, que se aplican a todas las unidades, y las **reglas propias**, que son la habilidad de cada unidad, las habilidades de sus armas, las habilidades de Héroe y el Equipamiento. Cuando una regla propia contradice o modifica una regla general, **siempre manda la regla propia**. Y si una habilidad de Héroe o un Equipamiento contradice la habilidad de una unidad, manda la del Héroe o el Equipamiento.
+En ZeroLore hay dos tipos de reglas: las **reglas generales** de este reglamento, que se aplican a todas las unidades, y las **reglas propias**, que son la habilidad de su rol, la habilidad de cada unidad, las habilidades de sus armas y las habilidades de Héroe. Cuando una regla propia contradice o modifica una regla general, **siempre manda la regla propia**. Y si una habilidad de Héroe contradice la habilidad de una unidad, manda la del Héroe.
 
 *Ejemplo: el reglamento dice que para disparar hace falta línea de visión, pero la Artillería tiene la habilidad Fuego indirecto, que le permite atacar sin ella. Manda la habilidad. Del mismo modo, la Artillería no puede moverse, pero el Héroe Ingeniero de Asedio le permite hacerlo: manda el Héroe.*
 
@@ -72,7 +72,7 @@ Cada unidad tiene un **perfil** que define sus capacidades en el campo de batall
 
 **Tipo.** Qué es la unidad (Hostigadores, Monstruo, Titán…) *(ver Tipos de unidad)*.
 
-**Rol.** Etiqueta que agrupa tipos con una función parecida: Soldado, Élite, Movilidad, Pesado, Fuego pesado o Especial *(ver Roles)*.
+**Rol.** Etiqueta que agrupa tipos con una función parecida: Soldado, Élite, Movilidad, Pesado, Fuego pesado o Especial. Cada rol puede dar a la unidad una **habilidad de rol**, escrita en su ficha *(ver Roles)*.
 
 **Movimiento.** Distancia máxima, en pulgadas, que la unidad recorre al **Avanzar**. Al **Correr** o **Cargar** se le suma **1D6**.
 
@@ -80,7 +80,7 @@ Cada unidad tiene un **perfil** que define sus capacidades en el campo de batall
 
 **Defensa.** Resultado mínimo en 1D6 para bloquear un impacto. *Por ejemplo, con 4+ se bloquea con 4, 5 o 6.*
 
-**Habilidad de unidad.** Regla especial propia del tipo de unidad *(ver pestaña Ejércitos)*. Se aplica siempre que la unidad esté en juego, salvo que se indique lo contrario.
+**Habilidad.** Regla especial propia del tipo de unidad *(ver pestaña Ejércitos)*. Se aplica siempre que la unidad esté en juego, salvo que se indique lo contrario.
 
 **Escuadra.** Número máximo de miniaturas de ese tipo que pueden formar una escuadra *(ver Escuadras)*. Un **–** indica que la unidad no puede formar parte de una escuadra.
 
@@ -132,11 +132,11 @@ Cada arma puede tener como máximo **dos** habilidades. Todas sirven tanto en ar
 
 # Tipos de unidad
 
-Todas las unidades de ZeroLore pertenecen a un **tipo** (Hostigadores, Monstruo, Titán…). El tipo define su papel en el campo de batalla y su **habilidad de unidad**. La descripción y la habilidad de cada tipo están en la pestaña **Ejércitos**.
+Todas las unidades de ZeroLore pertenecen a un **tipo** (Hostigadores, Monstruo, Titán…). El tipo define su papel en el campo de batalla y su **habilidad**. La descripción y la habilidad de cada tipo están en la pestaña **Ejércitos**.
 
 ## Roles
 
-Cada tipo pertenece a un **rol**, que agrupa unidades con una función parecida. Algunas reglas, como las de los Héroes o el Equipamiento, nombran un rol en lugar de cada tipo.
+Cada tipo pertenece a un **rol**, que agrupa unidades con una función parecida. Algunas reglas, como las de los Héroes, nombran un rol en lugar de cada tipo.
 
 - **Soldado:** la base del ejército, numerosa y barata. *Milicia, Alimañas, Hostigadores, Infantes.*
 - **Élite:** pocas, muy blindadas y muy fiables. *Bastión, Paladín.*
@@ -151,15 +151,19 @@ Cada tipo pertenece a un **rol**, que agrupa unidades con una función parecida.
 - **No pueden trepar.** Se mueven siempre a nivel de suelo.
 - **Nunca reciben cobertura.**
 
+**Habilidad de rol.** Cada rol puede dar a sus unidades una **habilidad de rol**, que se aplica siempre mientras la unidad esté en juego. Está escrita en la ficha de cada unidad, junto a su rol, y es distinta de su **habilidad**.
+
 ## Héroes
 
 Cada ejército lleva **un único Héroe**, obligatorio, y es lo primero que se elige al preparar el ejército. Los Héroes son unidades especiales con habilidades únicas que influyen en la partida y en la estrategia del ejército. Sus habilidades se detallan en el perfil de cada Héroe. Es siempre la **primera unidad en desplegarse** *(ver Despliegue inicial)*.
 
 La habilidad del Héroe funciona desde que se despliega. Si el Héroe es destruido, su habilidad **desaparece por completo** durante el resto de la partida, salvo que la propia habilidad diga lo contrario.
 
+**Dos roles.** Un Héroe tiene dos roles: el de **Héroe** y el de su tipo (Soldado, Élite, Pesado…). Aplica la habilidad de rol de los dos, tal como aparecen en su ficha, además de su **habilidad**.
+
 ## Escuadras
 
-Una **escuadra** es un grupo de miniaturas del mismo tipo que actúan como **una sola unidad**. Un Héroe puede unirse a ella *(ver Héroes en escuadras)*.
+Una **escuadra** es un grupo de miniaturas del mismo tipo que actúan como **una sola unidad**. Los Héroes no forman parte de escuadras *(ver Héroes y escuadras)*.
 
 **Modo de escuadras opcional.** Antes de la partida, los jugadores acuerdan si se juega con este modo. Sin él, cada unidad es una sola miniatura, una opción adecuada para jugar con pocas miniaturas. Con él, las unidades cuyo perfil permita formar escuadras pueden desplegarse agrupadas o empezar solas y formar una escuadra al recibir Refuerzos.
 
@@ -167,7 +171,7 @@ Una **escuadra** es un grupo de miniaturas del mismo tipo que actúan como **una
 
 Al montar la lista, puedes agrupar miniaturas de **un único tipo de unidad** en una escuadra, hasta el número que indique su valor **Escuadra**. Cada miniatura paga su Valor. La escuadra puede **desplegarse completa desde un puesto de mando** en una sola fase de despliegue y cuenta como **una sola unidad** para desplegarse y activarse.
 
-Una escuadra funciona como **una sola unidad**: sus integrantes **suman sus dados de ataque**, pero su **habilidad de unidad se aplica una sola vez al conjunto**, sin multiplicarse por el número de miniaturas. Por ejemplo, una escuadra de tres Psíquicos usa Telequinesis una sola vez durante su activación.
+Una escuadra funciona como **una sola unidad**: sus integrantes **suman sus dados de ataque**, pero su **habilidad se aplica una sola vez al conjunto**, sin multiplicarse por el número de miniaturas. Por ejemplo, una escuadra de tres Psíquicos usa Telequinesis una sola vez durante su activación.
 
 Las escuadras no pueden formarse, dividirse ni fusionarse durante la partida, salvo mediante Refuerzos.
 
@@ -177,25 +181,13 @@ Al desplegar una escuadra o formarla mediante Refuerzos, elige una de sus miniat
 
 Se recomienda elegir una miniatura con algún detalle que permita reconocerla fácilmente, como una pose diferente o una marca en la peana. Esa diferencia es únicamente visual.
 
-El Capitán es el último de los integrantes de su tipo en recibir impactos no bloqueados. Si la escuadra incluye un Héroe, primero debe eliminarse toda su escolta, incluido el Capitán, y los impactos sobrantes de ese ataque no pasan al Héroe *(ver Héroes en escuadras)*.
+El Capitán es el último integrante de la escuadra en recibir impactos no bloqueados.
 
 {{captainSquadDiagram}}
 
-### Héroes en escuadras
+### Héroes y escuadras
 
-Si se juega con el modo de escuadras, un **Héroe** puede formar parte de una escuadra de **su mismo rol**. Al montar la lista, indica qué escuadra lo acompaña: todos sus acompañantes deben ser de **un único tipo de unidad** cuyo perfil permita formar escuadras. El Héroe conserva su propio perfil y sus habilidades. Cada integrante conserva las restricciones de su rol. El conjunto forma **una sola unidad** y comparte una misma activación.
-
-El Héroe **no cuenta para el máximo de Escuadra** de sus acompañantes: se añade a ellos. Por ejemplo, una unidad con Escuadra 6 puede formar un grupo de **seis acompañantes más el Héroe**, siete miniaturas en total.
-
-Si el Héroe usa una habilidad que **ocupa toda la activación**, la consume para **toda la escuadra**: ninguno de sus integrantes puede realizar otras acciones durante esa activación.
-
-El Héroe puede **desplegarse acompañado por toda su escuadra desde el primer turno**. El conjunto cuenta como una sola unidad a efectos del despliegue inicial. Mientras el Héroe forme parte de ella, **todos los integrantes utilizan el Movimiento del Héroe** *(ver Mover una escuadra)*.
-
-Al atacar, primero se resuelve por completo el ataque de los acompañantes y después el del Héroe, **contra el mismo objetivo**. Cada uno utiliza las armas y la Precisión de su propio perfil; los dados del Héroe se resuelven por separado.
-
-Mientras quede algún acompañante, los ataques se resuelven contra la **escolta**, utilizando su Defensa. Deben ser eliminados todos los acompañantes, incluido el Capitán, antes de poder atacar al Héroe. Si un ataque elimina al último acompañante, los **impactos no bloqueados sobrantes se pierden: no pasan al Héroe**. El Héroe podrá recibir **ataques posteriores**, que se resuelven con su propio perfil y su propia Defensa.
-
-{{heroSquadDiagram}}
+Los Héroes **no pueden formar parte de una escuadra**: actúan siempre como una unidad independiente, con su propia activación.
 
 ### Coherencia
 
@@ -209,9 +201,9 @@ Si la escuadra queda reducida a **una sola miniatura**, no necesita mantener coh
 
 ### Mover una escuadra
 
-La escuadra se mueve **desde el Capitán (la miniatura elegida como Capitán de la escuadra)**: primero se mueve él y después el resto se coloca a su alrededor, en coherencia. Todos sus integrantes utilizan el Movimiento de su tipo de unidad. **Si incluye un Héroe, todos utilizan el Movimiento del Héroe en lugar del suyo.** Ninguna miniatura puede desplazarse más de lo permitido por ese valor común.
+La escuadra se mueve **desde el Capitán (la miniatura elegida como Capitán de la escuadra)**: primero se mueve él y después el resto se coloca a su alrededor, en coherencia. Todos sus integrantes utilizan el Movimiento de su tipo de unidad. Ninguna miniatura puede desplazarse más de lo permitido por ese valor.
 
-Al Correr o Cargar, se tira **un solo 1D6** para toda la escuadra y se suma al Movimiento que esté utilizando.
+Al Correr o Cargar, se tira **un solo 1D6** para toda la escuadra y se suma a su Movimiento.
 
 {{squadMovementDiagram}}
 
@@ -219,15 +211,15 @@ Al Correr o Cargar, se tira **un solo 1D6** para toda la escuadra y se suma al M
 
 Para elegir a una escuadra como objetivo basta con que **uno de sus integrantes** sea visible y esté al alcance.
 
-Cuando la escuadra ataca, sus integrantes del mismo tipo suman sus dados en **un solo ataque** contra el mismo objetivo. Las habilidades de las armas se aplican a ese ataque conjunto, sin multiplicar su efecto por el número de integrantes. Por ejemplo, el dado adicional de **Pesada** o **Disparo certero** se añade una sola vez al ataque de la escuadra cuando se cumplen sus condiciones. Si incluye un Héroe, este resuelve su ataque después y por separado *(ver Héroes en escuadras)*. A distancia, solo pueden atacar los integrantes que tengan línea de visión y alcance. Cuando una escuadra carga o continúa un combate, basta con que **un integrante esté en contacto** con el objetivo: todos sus integrantes pueden participar en el ataque cuerpo a cuerpo, resolviendo el ataque del Héroe por separado. Después de resolver todos los ataques, las unidades que sobrevivan **permanecen en contacto**, salvo que una habilidad las separe. Si un integrante está en contacto con un enemigo, **toda la escuadra** se considera en combate, incluido el Héroe que la acompañe: no puede disparar ni ser objetivo de disparos. Para retirarse, todos sus integrantes deben salir del contacto siguiendo las reglas de Retirarse del combate.
+Cuando la escuadra ataca, sus integrantes suman sus dados en **un solo ataque** contra el mismo objetivo. Las habilidades de las armas se aplican a ese ataque conjunto, sin multiplicar su efecto por el número de integrantes. Por ejemplo, el dado adicional de **Pesada** o **Disparo certero** se añade una sola vez al ataque de la escuadra cuando se cumplen sus condiciones. A distancia, solo pueden atacar los integrantes que tengan línea de visión y alcance. Cuando una escuadra carga o continúa un combate, basta con que **un integrante esté en contacto** con el objetivo: todos sus integrantes pueden participar en el ataque cuerpo a cuerpo. Después de resolver todos los ataques, las unidades que sobrevivan **permanecen en contacto**, salvo que una habilidad las separe. Si un integrante está en contacto con un enemigo, **toda la escuadra** se considera en combate: no puede disparar ni ser objetivo de disparos. Para retirarse, todos sus integrantes deben salir del contacto siguiendo las reglas de Retirarse del combate.
 
 {{squadAttackDiagram}}
 
 ### Vidas en escuadras
 
-Los impactos no bloqueados de un ataque se suman en un **único total**, que el defensor va asignando entre las miniaturas del mismo tipo: elige una, le quita Vidas hasta eliminarla y, si sobran, elige la siguiente, hasta agotar el total o eliminar a todas. Los impactos **no pueden repartirse** entre varias miniaturas mientras la elegida siga en pie. El **Capitán** es el **último de los integrantes de su tipo en recibirlos**.
+Los impactos no bloqueados de un ataque se suman en un **único total**, que el defensor va asignando entre las miniaturas de la escuadra: elige una, le quita Vidas hasta eliminarla y, si sobran, elige la siguiente, hasta agotar el total o eliminar a todas. Los impactos **no pueden repartirse** entre varias miniaturas mientras la elegida siga en pie. El **Capitán** es el **último en recibirlos**.
 
-Si la escuadra incluye un Héroe, los impactos de ese ataque solo se asignan a sus acompañantes. Si todos son eliminados, los sobrantes se pierden y **no pasan al Héroe**. Los siguientes ataques contra el Héroe se resuelven con su propio perfil *(ver Héroes en escuadras)*.
+
 
 {{squadDamageDiagram}}
 
@@ -239,23 +231,6 @@ Estos refuerzos se incorporan a una unidad que ya está en el campo de batalla y
 
 Una unidad que se desplegó sola también puede recibir este refuerzo si su perfil permite formar escuadras: al llegar la segunda miniatura, ambas forman una escuadra y se elige su Capitán. Aunque una escuadra quede reducida a una sola miniatura, sigue siendo una escuadra y puede recibir Refuerzos.
 
-Las **escuadras con Héroe** siguen estas mismas reglas: pueden recibir **un solo refuerzo por fase de despliegue**, del mismo tipo que los acompañantes elegidos al montar la lista y del mismo rol que el Héroe. Si únicamente queda el Héroe, puede volver a recibir acompañantes de ese mismo tipo desde la Reserva en las mismas condiciones.
-
-## Equipamiento
-
-El equipamiento son ventajas de un solo uso que el ejército compra antes de la partida, pagando el **Valor** que indique cada una. No pertenece a ninguna unidad: **cualquier unidad aliada**, incluido el Héroe, puede usarlo. Cada equipamiento indica en su **Momento** cuándo se usa:
-
-- **Fase de despliegue:** se usa durante la fase de despliegue.
-- **Ocupa la activación:** la unidad lo usa en lugar de Avanzar, Correr o Cargar. Esa activación no puede hacer nada más.
-- **Al disparar, Al cargar, Al atacar cuerpo a cuerpo o Al atacar:** se añade al ataque de la unidad en el momento de hacerlo. "Al atacar" sirve tanto a distancia como cuerpo a cuerpo.
-- **Al recibir un ataque:** se usa cuando una unidad enemiga ataca a la unidad, a distancia o cuerpo a cuerpo, aunque sea la fase del rival.
-
-Cada equipamiento se usa **una sola vez**. Después se descarta y no puede volver a utilizarse.
-
-**Cuántos se pueden llevar y usar.** Puedes comprar tantos equipamientos como quieras, también varias copias del mismo, siempre que tengas Valor para pagarlos. Pero se usan **de uno en uno**: una unidad solo puede usar **un equipamiento en cada Momento**. No se pueden sumar dos en el mismo ataque, ni dos al recibir el mismo ataque.
-
-{{equipmentTimingDiagram}}
-
 ---
 
 # Preparar la partida
@@ -266,9 +241,9 @@ Los puestos de mando son posiciones estratégicas repartidas por el campo de bat
 
 Un puesto de mando puede ser cualquier cosa que los jugadores acuerden: un token, una moneda, un edificio o una zona delimitada del tablero. Lo único importante es que **todos tengan claro dónde empieza y dónde acaba** antes de empezar. Si se usa un área, los jugadores acuerdan su tamaño al montar la mesa; como referencia, un círculo de unas **3" de radio** funciona bien. Para indicar quién controla cada puesto basta con colocar al lado una banderilla, un dado del color del jugador o cualquier marcador, que se sustituye cuando el rival lo reconquista.
 
-### Cuartel General
+### Puesto de mando inicial
 
-Cada jugador tiene obligatoriamente un **Cuartel General**, que funciona como un puesto de mando normal a efectos de control y despliegue.
+Cada jugador tiene obligatoriamente **un puesto de mando propio** desde el que desplegar: la partida empieza con poco y va a más. El modo de juego indica si ese puesto tiene alguna regla especial.
 
 ### Control de un puesto
 
@@ -276,7 +251,7 @@ Una unidad está **dentro** de un puesto cuando la mitad o más de su peana est�
 
 Al final de cada turno se revisa cada puesto. Si solo hay unidades de un jugador, lo controla ese jugador. Si hay unidades de ambos, lo controla el que sume **más Valor** en él. Una escuadra aporta el Valor de todos sus integrantes que estén dentro del puesto. Si no hay ninguna unidad, o hay empate, el puesto sigue siendo de quien lo tuviera.
 
-Las unidades de rol Pesado y Fuego pesado no aportan Valor *(ver Roles)*.
+Las unidades de rol Pesado y Fuego pesado no aportan Valor *(ver Roles)*. Algunas habilidades de rol cambian cuánto Valor aporta una unidad.
 
 {{commandPostDiagram}}
 
@@ -300,7 +275,7 @@ Al comienzo de la partida, cada jugador tira **1D6** y el resultado más alto ju
 
 ## Despliegue inicial
 
-La fase de despliegue del primer turno es el **despliegue inicial**. Funciona igual que cualquier otra, con una excepción: **la primera unidad en salir es siempre el Héroe**. Si se juega con el modo de escuadras, puede salir acompañado por **toda su escuadra** desde ese primer despliegue. El Héroe y sus acompañantes cuentan juntos como **una sola unidad desplegada**.
+La fase de despliegue del primer turno es el **despliegue inicial**. Funciona igual que cualquier otra, con una excepción: **la primera unidad en salir es siempre el Héroe**.
 
 ---
 
@@ -336,7 +311,7 @@ Cada vez que una unidad se activa sin estar en contacto con enemigos, elige **un
 - **Correr:** tira 1D6 y se mueve hasta su **Movimiento + el resultado**. No puede atacar.
 - **Cargar:** elige una unidad enemiga, tira 1D6 y se mueve hasta su **Movimiento + el resultado** hacia ella para atacarla cuerpo a cuerpo *(ver Combate cuerpo a cuerpo)*.
 
-Si la unidad empieza su activación en contacto con un enemigo, puede **quedarse y atacar cuerpo a cuerpo** o **retirarse usando únicamente su Movimiento**, según se explica en Combate cuerpo a cuerpo. Las habilidades y el Equipamiento que ocupan toda la activación se utilizan en lugar de estas opciones y siguen sus propias condiciones.
+Si la unidad empieza su activación en contacto con un enemigo, puede **quedarse y atacar cuerpo a cuerpo** o **retirarse usando únicamente su Movimiento**, según se explica en Combate cuerpo a cuerpo. Las habilidades que ocupan toda la activación se utilizan en lugar de estas opciones y siguen sus propias condiciones.
 
 Disparar después de moverse no tiene ninguna penalización, salvo que una regla diga lo contrario. **Retirarse del combate impide atacar durante el resto de esa fase.**
 
@@ -360,7 +335,7 @@ Al Avanzar, Correr o Cargar, la unidad se mueve en cualquier dirección y puede 
 
 Las unidades pueden rodear obstáculos libremente o trepar por ellos si su movimiento les permite alcanzar la altura. Para trepar, la unidad se mueve hasta tocar la base del obstáculo con su peana y después mide la altura que quiere subir, que también consume movimiento. Bajar también consume movimiento, igual que subir.
 
-Algunas unidades pueden trepar **en diagonal**: miden directamente desde donde están hasta el punto al que suben, sin tener que tocar antes la base del obstáculo. Lo indica su habilidad de unidad, como **Brinco**.
+Algunas unidades pueden trepar **en diagonal**: miden directamente desde donde están hasta el punto al que suben, sin tener que tocar antes la base del obstáculo. Lo indica su habilidad, como **Brinco**.
 
 Las unidades de rol Pesado y Fuego pesado no pueden trepar *(ver Roles)*.
 
@@ -374,7 +349,7 @@ Las unidades de rol Pesado y Fuego pesado no pueden trepar *(ver Roles)*.
 
 Todo ataque, a distancia o cuerpo a cuerpo, se resuelve igual y siempre en este orden:
 
-1. **Elegir objetivo.** Una unidad enemiga dentro del Alcance del arma. A distancia hace falta además línea de visión y que ni el atacante ni el objetivo estén en contacto con enemigos; cuerpo a cuerpo, estar en contacto con el objetivo, ya sea tras cargar o al continuar un combate. Solo se puede atacar a un objetivo, salvo que una regla diga lo contrario.
+1. **Elegir objetivo.** Una unidad enemiga dentro del Alcance del arma. A distancia hace falta además línea de visión y que ni el atacante ni el objetivo estén en contacto con enemigos, salvo que una regla diga lo contrario; cuerpo a cuerpo, estar en contacto con el objetivo, ya sea tras cargar o al continuar un combate. Solo se puede atacar a un objetivo, salvo que una regla diga lo contrario.
 2. **Tirar los dados de ataque.** Tantos como indique el valor de Ataques del arma.
 3. **Impactar.** Cada dado que iguale o supere la **Precisión** del arma impacta; los demás fallan.
 4. **Defensa.** El defensor tira un dado por cada impacto. Cada resultado que iguale o supere su **Defensa**, con la cobertura y los demás modificadores aplicados *(ver Modificadores)*, bloquea ese impacto.
@@ -392,7 +367,7 @@ Las unidades atacan a distancia con el arma a distancia de su perfil.
 
 Al **Avanzar**, la unidad puede realizar un ataque a distancia. Para hacerlo necesita **línea de visión** con el objetivo y que esté dentro del **Alcance** de su arma. El ataque se resuelve con la **Secuencia de ataque**.
 
-Una unidad en contacto con un enemigo **no puede disparar ni ser objetivo de disparos**. Cuando deja de estar en contacto con todos sus enemigos, vuelve a poder ser objetivo de disparos. Si se ha retirado voluntariamente durante esa fase, no puede atacar durante el resto de ella. Los disparos adicionales o fuera de la activación concedidos por habilidades o Equipamiento también respetan estas restricciones.
+Una unidad en contacto con un enemigo **no puede disparar ni ser objetivo de disparos**, salvo que una habilidad diga lo contrario. Cuando deja de estar en contacto con todos sus enemigos, vuelve a poder ser objetivo de disparos. Si se ha retirado voluntariamente durante esa fase, no puede atacar durante el resto de ella. Los disparos adicionales o fuera de la activación concedidos por habilidades también respetan estas restricciones.
 
 ### Línea de visión
 
@@ -404,7 +379,7 @@ Hay dos cosas que siempre cortan la línea de visión: la **escenografía de blo
 
 ## Combate cuerpo a cuerpo
 
-El combate cuerpo a cuerpo se libra **peana con peana**. Para entrar en contacto con un enemigo hay que **Cargar**, salvo que una habilidad o un Equipamiento indique otra cosa. Una vez en contacto, las unidades permanecen combatiendo hasta que una sea eliminada, se retire o un efecto las separe.
+El combate cuerpo a cuerpo se libra **peana con peana**. Para entrar en contacto con un enemigo hay que **Cargar**, salvo que una habilidad indique otra cosa. Una vez en contacto, las unidades permanecen combatiendo hasta que una sea eliminada, se retire o un efecto las separe.
 
 ### Cargar
 
@@ -412,7 +387,7 @@ Primero elige la unidad enemiga a la que carga y después tira **1D6**: puede de
 
 ### Ataque cuerpo a cuerpo
 
-Al llegar al contacto, la unidad ataca con su arma cuerpo a cuerpo siguiendo la **Secuencia de ataque**. El defensor tira su Defensa, pero **no devuelve automáticamente el ataque**, salvo que una habilidad o un Equipamiento se lo permita. Después de resolver todos los ataques, la activación termina y, si ambas unidades sobreviven, **permanecen en contacto**.
+Al llegar al contacto, la unidad ataca con su arma cuerpo a cuerpo siguiendo la **Secuencia de ataque**. El defensor tira su Defensa, pero **no devuelve automáticamente el ataque**, salvo que una habilidad se lo permita. Después de resolver todos los ataques, la activación termina y, si ambas unidades sobreviven, **permanecen en contacto**.
 
 *Ejemplo: tus Infantes (Movimiento 5") cargan contra unos Hostigadores (Defensa 4+) a 6". Tiran 1D6 y sacan un 3: pueden moverse hasta 8", así que llegan. Atacan con sus 3 dados de Precisión 3+ y, tras aplicar Implacable, consiguen dos impactos. Los Hostigadores tiran Defensa: sacan 2 y 5, bloquean uno y pierden 1 Vida. Si decides no usar Empujón, ambas unidades permanecen peana con peana.*
 
@@ -426,7 +401,7 @@ Si una unidad empieza su activación en contacto con enemigos, puede quedarse y 
 
 Una unidad en contacto con enemigos puede abandonar voluntariamente el combate moviéndose **hasta su Movimiento normal**, sin añadir 1D6. Debe seguir las reglas normales de terreno y terminar a **1" o más de todas las unidades enemigas**. Si no tiene espacio o Movimiento suficiente para terminar fuera del combate, no puede retirarse. En una escuadra, todos sus integrantes deben poder salir y mantener la coherencia.
 
-Retirarse **consume toda la activación**. La unidad no puede Correr, Cargar, disparar, atacar cuerpo a cuerpo ni realizar ninguna otra acción en esa activación. Además, **no puede atacar durante el resto de esa fase**, aunque una habilidad o un Equipamiento le permita atacar fuera de su activación.
+Retirarse **consume toda la activación**. La unidad no puede Correr, Cargar, disparar, atacar cuerpo a cuerpo ni realizar ninguna otra acción en esa activación. Además, **no puede atacar durante el resto de esa fase**, aunque una habilidad le permita atacar fuera de su activación.
 
 {{retreatDiagram}}
 
@@ -452,7 +427,7 @@ Una escuadra se beneficia de cobertura si **la mitad o más** de sus integrantes
 
 # Consideraciones generales
 
-**Olvidos.** Si un jugador olvida usar una habilidad, un equipamiento o declarar un efecto en su momento, se pierde, salvo que ambos jugadores acuerden lo contrario.
+**Olvidos.** Si un jugador olvida usar una habilidad o declarar un efecto en su momento, se pierde, salvo que ambos jugadores acuerden lo contrario.
 
 **Concordancia estética.** Aunque el juego es totalmente agnóstico con las miniaturas, se recomienda que cada ejército tenga coherencia visual. Aun así, cada jugador es libre de usar lo que quiera.
 

@@ -12,6 +12,7 @@ import { CARD_H, CARD_W, loadCardFonts, rasterizeSvgMarkup, useCardFonts } from 
 import { missionCardSvg } from '../features/cards/missionCard.js'
 import { RULES_DIAGRAMS } from '../features/rules/rulesDiagrams.js'
 import rulesHeaderImage from '../images/webimagen/home-worlds.webp'
+import rulesHeaderImageLarge from '../images/webimagen/home-worlds-2x.webp'
 import { getUnitClassBadgeSrc } from '../features/generator/unitTypeBadges.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 
@@ -1456,7 +1457,7 @@ export function RulesDocument({ rulesMode = 'rules', embedded = false }) {
                   </div>
                   {shouldShowRulesHeader && (
                     <div className="rules-hero-banner" aria-hidden="true">
-                      <img src={rulesHeaderImage} alt="" loading="eager" />
+                      <img src={rulesHeaderImage} srcSet={`${rulesHeaderImage} 1672w, ${rulesHeaderImageLarge} 3344w`} sizes="(max-width: 1120px) 120vw, 1330px" alt="" loading="eager" />
                     </div>
                   )}
                 </>

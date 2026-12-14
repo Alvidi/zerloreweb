@@ -60,8 +60,8 @@ export const CARD_ICONS = {
   ].join(' '),
   // Mira: anillo, cuatro marcas y punto central
   disparo: 'M16 6a10 10 0 1 0 0.01 0Z M16 9a7 7 0 1 1-0.01 0Z M14.5 0.5H17.5V8H14.5Z M14.5 24H17.5V31.5H14.5Z M0.5 14.5H8V17.5H0.5Z M24 14.5H31.5V17.5H24Z M19 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z',
-  // Dos espadas cruzadas con sus guardas
-  cac: 'M3.5 6 L6 3.5 L25.5 23 L23 25.5Z M28.5 6 L26 3.5 L6.5 23 L9 25.5Z M17.5 27.5 L19.6 25.4 L27 18 L29.1 20.1 L21.7 27.5Z M14.5 27.5 L12.4 25.4 L5 18 L2.9 20.1 L10.3 27.5Z',
+  // Dos espadas cruzadas: hoja con punta, guarda, empuñadura y pomo. Una pasa por detrás.
+  cac: 'M5.4 5.4 L8.6 6.2 L21.6 19.2 L19.2 21.6 L6.2 8.6Z M16.4 24.3 L24.3 16.4 L26.0 18.1 L18.1 26.0Z M21.2 23.0 L23.0 21.2 L25.5 23.7 L23.7 25.5Z M24.2 24.2 L27.5 24.2 L27.5 27.5 L24.2 27.5Z M26.6 5.4 L25.8 8.6 L19.4 15.0 L17.0 12.6 L23.4 6.2Z M15.0 19.4 L12.8 21.6 L10.4 19.2 L12.6 17.0Z M7.7 16.4 L15.6 24.3 L13.9 26.0 L6.0 18.1Z M9.0 21.2 L10.8 23.0 L8.3 25.5 L6.5 23.7Z M7.8 24.2 L7.8 27.5 L4.5 27.5 L4.5 24.2Z',
   // Estrella sobre galones (habilidades)
   habilidades: 'M16 2 L18.6 7.4 L24.5 8.2 L20.2 12.2 L21.3 18 L16 15.2 L10.7 18 L11.8 12.2 L7.5 8.2 L13.4 7.4Z M4 18 L16 23 L28 18 V21.5 L16 26.5 L4 21.5Z M4 23.5 L16 28.5 L28 23.5 V26 L16 31 L4 26Z',
 }

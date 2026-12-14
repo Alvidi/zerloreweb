@@ -1,22 +1,47 @@
 import { forwardRef, useId, useImperativeHandle, useRef } from 'react'
 import { getAbilityDescription, getAbilityLabel } from '../../../utils/abilities.js'
 import { resolveUnitSpecialtyDescription } from '../../../utils/unitSpecialties.js'
+import { getRoleAbility, splitRoles } from '../../../utils/roleAbilities.js'
 import { getUnitClassToken } from '../unitTypeBadges.js'
 import { getCardPalette, unitIconMarkup } from '../../cards/unitIcons.js'
 import {
   CARD_H, CARD_ICONS, CARD_W, FONT, INK, INK_SOFT, NIGHT, PANEL, PAPER,
-  bottomRounded, cham, fitSize, layoutTextBlocks, measureText, octo, rasterizeCardSvg, useCardFonts, wrapText,
+  cham, fitSize, layoutTextBlocks, measureText, octo, rasterizeCardSvg, useCardFonts, wrapText,
 } from '../../cards/cardKit.js'
 
 // ─── Geometría (lienzo de 1536 × 1024) ────────────────────────────────────
 const LEFT = { x: 16, y: 14, w: 744, h: 996 }
 const RIGHT = { x: 784, y: 14, w: 738, h: 996 }
-const ART = { x: 34, y: 168, w: 706, h: 476, c: 22 }
-const STATS = { x: 34, y: 656, w: 706, h: 120, c: 18 }
-const ABILITY = { x: 18, y: 792, w: 740, h: 216 }
-const WEAPON_TOP = 36
-const WEAPON_GAP = 24
-const WEAPON_HEIGHT = 928
+// Cara izquierda, lo que la unidad es: cabecera con su tipo, imagen, estadísticas y rol.
+// Los cuatro bloques miden y están siempre en el mismo sitio.
+const HEAD_H = 116
+const ART = { x: 34, y: 146, w: 706, h: 574, c: 22 }
+const STATS = { x: 34, y: 732, w: 706, h: 120, c: 18 }
+const BAND = { x: 18, y: 864, w: 740, h: 144, padX: 30, padY: 12 }
+// El texto del rol va al mismo tamaño que las reglas de las armas.
+const RULE_TEXT = 24
+
+/** Tipo de unidad bajo el nombre: "Unidad pesada", "Héroe de élite"… */
+const KIND_BY_ROLE = {
+  soldado: ['Unidad soldado', 'Héroe soldado'],
+  élite: ['Unidad de élite', 'Héroe de élite'],
+  movilidad: ['Unidad de movilidad', 'Héroe de movilidad'],
+  pesado: ['Unidad pesada', 'Héroe pesado'],
+  'fuego pesado': ['Unidad de fuego pesado', 'Héroe de fuego pesado'],
+  especial: ['Unidad especial', 'Héroe especial'],
+}
+const unitKind = (roles) => {
+  const isHero = roles.some((role) => role.toLowerCase() === 'héroe')
+  const main = roles.find((role) => role.toLowerCase() !== 'héroe')
+  const pair = KIND_BY_ROLE[String(main || '').toLowerCase()]
+  if (pair) return pair[isHero ? 1 : 0]
+  return isHero ? 'Héroe' : roles.join(' · ')
+}
+
+// La cara derecha apura márgenes para que el texto de reglas tenga sitio.
+const WEAPON_TOP = 30
+const WEAPON_GAP = 14
+const WEAPON_HEIGHT = 950
 
 const STAT_CELLS = [
   { key: 'movimiento', label: 'Mov' },
@@ -53,9 +78,6 @@ const formatEscuadra = (escuadra) => (Number(escuadra) > 0 ? String(Number(escua
 
 const abilityList = (weapon) =>
   (Array.isArray(weapon?.habilidades_arma) ? weapon.habilidades_arma : []).filter(Boolean)
-
-/** "Héroe, Especial" → ['Héroe', 'Especial']; "Soldado" → ['Soldado']. */
-const splitRol = (rol) => String(rol || '').split(',').map((part) => part.trim()).filter(Boolean)
 
 /* ── Piezas ─────────────────────────────────────────────────────────────── */
 
@@ -96,51 +118,165 @@ const notesHeight = (notes) => notes.reduce((height, note, index) => {
   return height + (index ? 18 : 0) + 24 * 1.08 * 1.1 + (lines.length ? 10 : 0) + lines.length * 24 * 1.36
 }, 0)
 
-/** Reparte el espacio por contenido; un arma ausente solo necesita una línea. */
-const weaponSectionHeights = (shooting, melee) => {
-  if (!shooting && !melee) return [156, 156]
-  if (!shooting) return [156, WEAPON_HEIGHT - 156]
-  if (!melee) return [WEAPON_HEIGHT - 156, 156]
-  const shootingText = Math.max(48, notesHeight(weaponNotes(shooting)))
-  const meleeText = Math.max(48, notesHeight(weaponNotes(melee)))
-  const shootingHeight = Math.round(236 + (WEAPON_HEIGHT - 472) * shootingText / (shootingText + meleeText))
-  return [shootingHeight, WEAPON_HEIGHT - shootingHeight]
+/** Fiable solo dice que el arma no tiene reglas: se nombra en una línea, sin bloque. */
+const isPlainNote = (note) => /sin reglas especiales|no tiene reglas especiales/i.test(note.text || '')
+const ruleNotes = (weapon) => weaponNotes(weapon).filter((note) => !isPlainNote(note))
+const plainLabel = (weapon) => {
+  const plain = weaponNotes(weapon).find(isPlainNote)
+  return plain ? `${plain.title} · sin reglas especiales` : 'Sin habilidades de arma'
+}
+
+const BAND_LABEL = (size) => ({ size, family: FONT.label, weight: 700, ls: 2 })
+const BAND_BODY = (size) => ({ size, family: FONT.body, weight: 400 })
+
+/**
+ * Coloca los roles dentro de su bloque, que mide siempre lo mismo. Cada rol
+ * empieza línea y su texto va a RULE_TEXT; si ocupa más de una línea, se
+ * reparte para que no quede una palabra suelta. Solo si no entra (un Héroe con
+ * un rol de texto muy largo) baja la letra lo justo.
+ */
+const layoutRoleBand = (notes) => {
+  const width = BAND.w - BAND.padX * 2
+  const room = BAND.h - BAND.padY * 2
+  const wrapNote = (note, size, limit) => {
+    const space = measureText('n', BAND_BODY(size)) * 0.62
+    const lines = []
+    let line = null
+    const push = (text, label) => {
+      const w = measureText(text, label ? BAND_LABEL(size) : BAND_BODY(size))
+      const gap = line && line.parts.length ? space : 0
+      if (!line || (line.parts.length && line.w + gap + w > limit)) {
+        line = { parts: [{ text, label, w, gap: 0 }], w }
+        lines.push(line)
+        return
+      }
+      line.parts.push({ text, label, w, gap })
+      line.w += gap + w
+    }
+    push(`${note.title.toUpperCase()}:`, true)
+    note.text.split(/\s+/).filter(Boolean).forEach((word) => push(word, false))
+    return lines
+  }
+  const balanced = (note, size) => {
+    let best = wrapNote(note, size, width)
+    if (best.length < 2) return best
+    for (let limit = width - 12; limit > width * 0.45; limit -= 12) {
+      const lines = wrapNote(note, size, limit)
+      if (lines.length > best.length) break
+      best = lines
+    }
+    return best
+  }
+  for (let size = RULE_TEXT; size >= 14; size -= 1) {
+    const lines = notes.flatMap((note) => balanced(note, size))
+    const lineH = Math.round(size * 1.3)
+    if (lines.length * lineH <= room || size === 14) return { size, lineH, lines }
+  }
+  return null
+}
+
+/** Una habilidad de rol por cada rol que la tenga: un Héroe lleva dos. */
+const roleNotes = (roles) => roles
+  .map((role) => ({ title: role, text: getRoleAbility(role) }))
+  .filter((note) => note.text)
+
+const SECTION_HEAD = 76   // insignia y banda de la sección
+const NOTES_PAD = 30      // aire del texto dentro del marco, arriba y abajo
+const PLAIN_STRIP = 42    // línea única de un arma sin reglas
+const EMPTY_WEAPON_H = 132
+const TABLE_MAX = TABLE_H     // los números se quedan en su tamaño de siempre
+const TABLE_MAX_ALONE = TABLE_H
+
+/**
+ * Reparte el alto de la cara derecha entre las dos armas. Primero crecen las
+ * tablas (son lo que más se consulta en mesa) y el resto va al texto de reglas.
+ * Devuelve, por arma, su alto total y el de su tabla; y cuánto sobra.
+ */
+const weaponLayout = (weapons, abilityNotes = []) => {
+  const abilityPlan = abilityNotes.length
+    ? [{ height: SECTION_HEAD + notesHeight(abilityNotes) + NOTES_PAD, tableH: 0, grow: true, hasNotes: true, text: notesHeight(abilityNotes) + NOTES_PAD }]
+    : []
+  const weaponPlans = weapons.map((weapon) => {
+    if (!weapon) return { height: EMPTY_WEAPON_H, tableH: 0, grow: false, text: 0 }
+    const notes = ruleNotes(weapon)
+    const text = notes.length ? notesHeight(notes) + NOTES_PAD : PLAIN_STRIP
+    return { height: SECTION_HEAD + TABLE_H + text, tableH: TABLE_H, grow: true, hasNotes: notes.length > 0, text }
+  })
+  const plans = [...abilityPlan, ...weaponPlans]
+  let free = WEAPON_HEIGHT - WEAPON_GAP * abilityPlan.length - plans.reduce((sum, plan) => sum + plan.height, 0)
+  const live = plans.filter((plan) => plan.grow)
+  const give = (targets, amount) => targets.forEach((plan) => { plan.height += amount; free -= amount })
+
+  if (free > 0 && live.length) {
+    const withNotes = live.filter((plan) => plan.hasNotes)
+    const tableCap = withNotes.length ? TABLE_MAX : TABLE_MAX_ALONE
+    const extra = Math.min(tableCap - TABLE_H, Math.floor(free / live.length))
+    live.forEach((plan) => { if (plan.tableH) plan.tableH += extra })
+    give(live, extra)
+    // Lo que queda da aire al texto de reglas; sin reglas, la cara respira arriba y abajo.
+    if (withNotes.length && free > 0) give(withNotes, Math.floor(free / withNotes.length))
+  } else if (free < 0 && live.length) {
+    // Demasiado texto: se encoge el hueco de las reglas y la letra se ajusta sola.
+    const textSum = live.reduce((sum, plan) => sum + plan.text, 0)
+    const deficit = -free
+    live.forEach((plan) => { plan.height -= Math.round((deficit * plan.text) / textSum) })
+    free = 0
+  }
+  return { abilityPlan: abilityPlan[0] || null, plans: weaponPlans, offset: Math.max(0, Math.floor(free / 2)) }
+}
+
+/** Habilidad de la unidad: abre la cara derecha, antes de las armas. */
+function AbilitySection({ y, height, notes, palette }) {
+  const boxY = y + SECTION_HEAD
+  const layout = layoutTextBlocks(notes, {
+    x: TABLE_X0 + 28, y: boxY + NOTES_PAD / 2,
+    w: NOTES_W, h: height - SECTION_HEAD - NOTES_PAD,
+  }, { maxBody: 24, minBody: 14, titleRatio: 1.08, blockGap: 18, verticalAlign: 'center' })
+  return (
+    <g>
+      <SectionBanner cy={y + 34} label="Habilidad" icon="habilidades" palette={palette} />
+      <path d={cham(TABLE_X0, boxY, TABLE_X1 - TABLE_X0, height - SECTION_HEAD, 8)} fill="#fbfaf7" stroke={palette.onPaper} strokeWidth="1.6" />
+      <TextBlocks layout={layout} dividerX={[TABLE_X0 + 80, TABLE_X1 - 80]} palette={palette} />
+    </g>
+  )
 }
 
 /** Tabla y explicaciones dentro del mismo marco, debajo de su tipo de ataque. */
-function WeaponSection({ y, height, label, icon, weapon, columns, palette }) {
-  const tableY = y + 88
-  const notes = weaponNotes(weapon)
+function WeaponSection({ y, height, tableH, label, icon, weapon, columns, palette }) {
+  const tableY = y + SECTION_HEAD
+  const notes = ruleNotes(weapon)
+  const boxH = height - SECTION_HEAD
   const layout = layoutTextBlocks(notes, {
-    x: TABLE_X0 + 28, y: tableY + TABLE_H + 22,
-    w: NOTES_W, h: height - 88 - TABLE_H - 44,
+    x: TABLE_X0 + 28, y: tableY + tableH + NOTES_PAD / 2,
+    w: NOTES_W, h: boxH - tableH - NOTES_PAD,
   }, { maxBody: 24, minBody: 14, titleRatio: 1.08, blockGap: 18, verticalAlign: 'center' })
+  const valueMax = Math.round((tableH - TABLE_HEAD_H) * 0.56)
 
   return (
     <g>
-      <SectionBanner cy={y + 38} label={label} icon={icon} palette={palette} />
-      <path d={cham(TABLE_X0, tableY, TABLE_X1 - TABLE_X0, height - 88, 8)} fill="#fbfaf7" stroke={palette.onPaper} strokeWidth="1.6" />
+      <SectionBanner cy={y + 34} label={label} icon={icon} palette={palette} />
+      <path d={cham(TABLE_X0, tableY, TABLE_X1 - TABLE_X0, boxH, 8)} fill="#fbfaf7" stroke={palette.onPaper} strokeWidth="1.6" />
       {weapon ? (
         <g>
           <path d={`M${TABLE_X0 + 8} ${tableY}H${TABLE_X1 - 8}L${TABLE_X1} ${tableY + 8}V${tableY + TABLE_HEAD_H}H${TABLE_X0}V${tableY + 8}Z`} fill="#121216" />
           {columns.map((column, index) => {
             const cx = column.x + column.w / 2
             const value = show(weapon[column.key])
-            const size = fitSize(value, column.w - 20, { max: 42, min: 18, family: FONT.title, weight: 700 })
+            const size = fitSize(value, column.w - 24, { max: valueMax, min: 18, family: FONT.title, weight: 700 })
             return (
               <g key={column.key}>
-                {index > 0 ? <line x1={column.x} y1={tableY} x2={column.x} y2={tableY + TABLE_H} stroke={palette.onPaper} strokeWidth="1.2" /> : null}
+                {index > 0 ? <line x1={column.x} y1={tableY} x2={column.x} y2={tableY + tableH} stroke={palette.onPaper} strokeWidth="1.2" /> : null}
                 <Txt x={cx} y={tableY + 23} size={20} ls={1}>{column.label.toUpperCase()}</Txt>
-                <Txt x={cx} y={tableY + TABLE_HEAD_H + (TABLE_H - TABLE_HEAD_H) / 2 + size * 0.36} size={size} family={FONT.title} fill={INK}>{value}</Txt>
+                <Txt x={cx} y={tableY + TABLE_HEAD_H + (tableH - TABLE_HEAD_H) / 2 + size * 0.36} size={size} family={FONT.title} fill={INK}>{value}</Txt>
               </g>
             )
           })}
-          <line x1={TABLE_X0} y1={tableY + TABLE_H} x2={TABLE_X1} y2={tableY + TABLE_H} stroke={palette.onPaper} strokeWidth="1.2" />
+          <line x1={TABLE_X0} y1={tableY + tableH} x2={TABLE_X1} y2={tableY + tableH} stroke={palette.onPaper} strokeWidth="1.2" />
           {notes.length
             ? <TextBlocks layout={layout} dividerX={[TABLE_X0 + 80, TABLE_X1 - 80]} palette={palette} />
-            : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + TABLE_H + (height - 88 - TABLE_H) / 2 + 8} size={23} family={FONT.body} weight={400} fill={INK_SOFT}>Sin habilidades de arma.</Txt>}
+            : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + tableH + (boxH - tableH) / 2 + 7} size={20} ls={2.2} fill={INK_SOFT}>{plainLabel(weapon).toUpperCase()}</Txt>}
         </g>
-      ) : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + 42} size={24} family={FONT.body} weight={400} fill={INK_SOFT}>{`Sin ataque de ${label.toLowerCase()}.`}</Txt>}
+      ) : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + 36} size={23} family={FONT.body} weight={400} fill={INK_SOFT}>{`Sin ataque de ${label.toLowerCase()}.`}</Txt>}
     </g>
   )
 }
@@ -178,7 +314,7 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
   const shooting = entry.armas?.disparo || null
   const token = getUnitClassToken(entry.unidadId)
   const palette = getCardPalette(token)
-  const roles = splitRol(entry.rol)
+  const roles = splitRoles(entry.rol)
 
   const statValues = {
     movimiento: show(perfil.movimiento),
@@ -193,21 +329,21 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
     ? entry.habilidadDescripcion
     : resolveUnitSpecialtyDescription(entry.habilidad)
 
-  const [shootingHeight, meleeHeight] = weaponSectionHeights(shooting, melee)
+  const rolNotes = roleNotes(roles)
+  const band = rolNotes.length ? layoutRoleBand(rolNotes) : null
+
+  const abilityNotes = abilityName || abilityDescription ? [{ title: abilityName, text: abilityDescription }] : []
+  const { abilityPlan, plans: [shootingPlan, meleePlan], offset: weaponOffset } = weaponLayout([shooting, melee], abilityNotes)
+  const abilityY = WEAPON_TOP + weaponOffset
+  const shootingY = abilityY + (abilityPlan ? abilityPlan.height + WEAPON_GAP : 0)
 
   const name = String(entry.nombre || '').toUpperCase()
   // El nombre y los roles reservan el hueco del coste a la derecha.
-  const nameSize = fitSize(name, 458, { max: 58, min: 20, family: FONT.title, weight: 700, ls: 2 })
-  const roleLabel = roles.join(' · ').toUpperCase()
-  const roleSize = fitSize(roleLabel, 458, { max: 27, min: 16, family: FONT.label, weight: 700, ls: 2.5 })
+  const nameSize = fitSize(name, 512, { max: 50, min: 20, family: FONT.title, weight: 700, ls: 2 })
+  const kind = unitKind(roles).toUpperCase()
+  const kindSize = fitSize(kind, 512, { max: 24, min: 15, family: FONT.label, weight: 700, ls: 3 })
   const cost = show(perfil.valor)
-  const costSize = fitSize(cost, 56, { max: 42, min: 18, family: FONT.title, weight: 700 })
-
-  const abilityLayout = layoutTextBlocks(
-    abilityName || abilityDescription ? [{ title: abilityName, text: abilityDescription }] : [],
-    { x: ABILITY.x + 40, y: ABILITY.y + 22, w: ABILITY.w - 80, h: ABILITY.h - 44 },
-    { maxBody: 25, minBody: 13, titleRatio: 1.12 },
-  )
+  const costSize = fitSize(cost, 48, { max: 38, min: 16, family: FONT.title, weight: 700 })
 
   // Etiquetas de la barra de estadísticas: todas al mismo tamaño, el de la más larga.
   const cellW = STATS.w / STAT_CELLS.length
@@ -243,22 +379,22 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
         {/* ═════ Cara izquierda ═════ */}
         <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height={LEFT.h} rx="26" fill={NIGHT} />
         <g clipPath={`url(#${clipLeft})`}>
-          <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height="141" fill={palette.header} />
-          <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height="141" fill={`url(#${hex})`} />
-          <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height="141" fill={`url(#${fade})`} />
+          <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height={HEAD_H} fill={palette.header} />
+          <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height={HEAD_H} fill={`url(#${hex})`} />
+          <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height={HEAD_H} fill={`url(#${fade})`} />
         </g>
-        <line x1={LEFT.x} y1="155" x2={LEFT.x + LEFT.w} y2="155" stroke={palette.border} strokeWidth="2.5" />
+        <line x1={LEFT.x} y1={LEFT.y + HEAD_H + 4} x2={LEFT.x + LEFT.w} y2={LEFT.y + HEAD_H + 4} stroke={palette.border} strokeWidth="2.5" />
 
-        {/* Cabecera compacta: icono, nombre, roles y coste. */}
-        <path d={cham(38, 34, 108, 108, 12)} fill={PANEL} stroke={palette.border} strokeWidth="2" />
-        <g transform="translate(40 36) scale(0.8667)" dangerouslySetInnerHTML={{ __html: unitIconMarkup(token, { frame: false, color: palette.highlight, idPrefix: `h${uid}` }) }} />
-        <Txt x={162} y={roleLabel ? 86 : 90 + nameSize * 0.36} size={nameSize} family={FONT.title} fill={palette.highlight} anchor="start" ls={2}>{name}</Txt>
-        {roleLabel ? <Txt x={164} y={126} size={roleSize} fill={palette.highlight} anchor="start" ls={2.5}>{roleLabel}</Txt> : null}
+        {/* Cabecera compacta: icono, nombre y coste. El rol va en su franja. */}
+        <path d={cham(34, 26, 80, 80, 10)} fill={PANEL} stroke={palette.border} strokeWidth="2" />
+        <g transform="translate(35.5 27.5) scale(0.64)" dangerouslySetInnerHTML={{ __html: unitIconMarkup(token, { frame: false, color: palette.highlight, idPrefix: `h${uid}` }) }} />
+        <Txt x={126} y={50 + nameSize * 0.36} size={nameSize} family={FONT.title} fill={palette.highlight} anchor="start" ls={2}>{name}</Txt>
+        <Txt x={128} y={104} size={kindSize} fill={palette.highlight} anchor="start" ls={3}>{kind}</Txt>
 
         <g aria-label={`Valor: ${cost}`}>
           <title>{`Valor: ${cost}`}</title>
-          <polygon points="694,34 748,88 694,142 640,88" fill={PANEL} stroke={palette.border} strokeWidth="2.5" />
-          <Txt x={694} y={88 + costSize * 0.36} size={costSize} family={FONT.title}>{cost}</Txt>
+          <polygon points="700,22 744,66 700,110 656,66" fill={PANEL} stroke={palette.border} strokeWidth="2.5" />
+          <Txt x={700} y={66 + costSize * 0.36} size={costSize} family={FONT.title}>{cost}</Txt>
         </g>
 
         {/* Imagen: recortada con la forma del marco, que va siempre encima */}
@@ -312,10 +448,25 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
           )
         })}
 
-        {/* Habilidad de unidad */}
-        <path d={bottomRounded(ABILITY.x, ABILITY.y, ABILITY.w, ABILITY.h, 24)} fill={PAPER} />
-        <path d={`M${ABILITY.x} ${ABILITY.y}H${ABILITY.x + 40}L${ABILITY.x} ${ABILITY.y + 40}Z M${ABILITY.x + ABILITY.w} ${ABILITY.y}H${ABILITY.x + ABILITY.w - 40}L${ABILITY.x + ABILITY.w} ${ABILITY.y + 40}Z`} fill={palette.border} />
-        <TextBlocks layout={abilityLayout} dividerX={[0, 0]} palette={palette} />
+        {/* Rol: franja oscura con la trama de la cabecera, de alto fijo, al pie de la cara */}
+        <g clipPath={`url(#${clipLeft})`}>
+          <rect x={BAND.x} y={BAND.y} width={BAND.w} height={BAND.h} fill={palette.header} />
+          <rect x={BAND.x} y={BAND.y} width={BAND.w} height={BAND.h} fill={`url(#${hex})`} />
+        </g>
+        <line x1={BAND.x} y1={BAND.y} x2={BAND.x + BAND.w} y2={BAND.y} stroke={palette.border} strokeWidth="2.5" />
+        {band ? band.lines.map((line, index) => {
+          const top = BAND.y + (BAND.h - band.lines.length * band.lineH) / 2
+          const y = top + index * band.lineH + band.lineH / 2 + band.size * 0.35
+          let x = BAND.x + (BAND.w - line.w) / 2
+          return line.parts.map((part, partIndex) => {
+            x += part.gap
+            const at = x
+            x += part.w
+            return part.label
+              ? <Txt key={`${index}-${partIndex}`} x={at} y={y} size={band.size} anchor="start" ls={2} fill={palette.highlight}>{part.text}</Txt>
+              : <Txt key={`${index}-${partIndex}`} x={at} y={y} size={band.size} family={FONT.body} weight={400} anchor="start" fill="#ece9e2">{part.text}</Txt>
+          })
+        }) : null}
 
         <rect x={LEFT.x} y={LEFT.y} width={LEFT.w} height={LEFT.h} rx="26" fill="none" stroke={palette.border} strokeWidth="3" />
 
@@ -323,8 +474,9 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
         <rect x={RIGHT.x} y={RIGHT.y} width={RIGHT.w} height={RIGHT.h} rx="26" fill={PAPER} stroke={NIGHT} strokeWidth="6" />
         <rect x={RIGHT.x + 5} y={RIGHT.y + 5} width={RIGHT.w - 10} height={RIGHT.h - 10} rx="22" fill="none" stroke={palette.onPaper} strokeWidth="1.5" />
 
-        <WeaponSection y={WEAPON_TOP} height={shootingHeight} label="Disparo" icon="disparo" weapon={shooting} columns={SHOOTING_COLUMNS} palette={palette} />
-        <WeaponSection y={WEAPON_TOP + shootingHeight + WEAPON_GAP} height={meleeHeight} label="Cuerpo a cuerpo" icon="cac" weapon={melee} columns={MELEE_COLUMNS} palette={palette} />
+        {abilityPlan ? <AbilitySection y={abilityY} height={abilityPlan.height} notes={abilityNotes} palette={palette} /> : null}
+        <WeaponSection y={shootingY} height={shootingPlan.height} tableH={shootingPlan.tableH} label="Disparo" icon="disparo" weapon={shooting} columns={SHOOTING_COLUMNS} palette={palette} />
+        <WeaponSection y={shootingY + shootingPlan.height + WEAPON_GAP} height={meleePlan.height} tableH={meleePlan.tableH} label="Cuerpo a cuerpo" icon="cac" weapon={melee} columns={MELEE_COLUMNS} palette={palette} />
       </svg>
     </div>
   )

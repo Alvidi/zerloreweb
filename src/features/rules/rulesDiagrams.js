@@ -74,29 +74,6 @@ const cross = (x, y, r = 11) => `
   <line x1="${x - r}" y1="${y - r}" x2="${x + r}" y2="${y + r}" stroke="${C.ko}" stroke-width="3"/>
   <line x1="${x + r}" y1="${y - r}" x2="${x - r}" y2="${y + r}" stroke="${C.ko}" stroke-width="3"/>`
 
-/**
- * Una fila = un caso. Insignia y título arriba a la izquierda, dibujo debajo y la
- * explicación a la derecha. En vertical cada caso ocupa todo el ancho y se lee.
- */
-const row = (y, h, { tone = 'plain', ok = null, num = null, title = '', lines = [], draw = '' }) => {
-  const fill = tone === 'ok' ? 'rgba(127,191,106,.05)' : tone === 'ko' ? 'rgba(201,88,79,.05)' : 'rgba(255,255,255,.025)'
-  const stroke = tone === 'ok' ? 'rgba(127,191,106,.28)' : tone === 'ko' ? 'rgba(201,88,79,.28)' : 'rgba(255,255,255,.08)'
-  const col = ok === true ? C.ok : ok === false ? C.ko : C.act
-  const badge = num !== null
-    ? step(34, y + 30, num)
-    : ok === null ? '' : `
-    <circle cx="34" cy="${y + 30}" r="14" fill="${ok ? '#1d2a19' : '#2a1a18'}" stroke="${col}" stroke-width="2"/>
-    <text class="zl-mini" x="34" y="${y + 35}" text-anchor="middle" fill="${col}">${ok ? 'SÍ' : 'NO'}</text>`
-  const titleX = num === null && ok === null ? 22 : 58
-  return `
-    <rect x="0" y="${y}" width="${W}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}"/>
-    ${badge}
-    <text class="zl-lab" x="${titleX}" y="${y + 36}" fill="${col}">${title}</text>
-    ${lines.map((l, i) => `<text class="${l.cls || 'zl-body'}" x="400" y="${y + (draw ? 76 : 32) + i * 26}"${l.fill ? ` fill="${l.fill}"` : ''}>${l.t}</text>`).join('')}
-    ${draw}`
-}
-
-
 /** Insignia numerada para secuencias reales (paso 1, 2, 3...). */
 const step = (x, y, n) => `
   <circle cx="${x}" cy="${y}" r="14" fill="#231f14" stroke="${C.act}" stroke-width="2"/>
@@ -115,37 +92,180 @@ const pawn = (x, y, color, h = 26) => `
   <rect x="${x - 9}" y="${y - h}" width="18" height="${h}" rx="6" fill="#1b1d25" stroke="${color}" stroke-width="2.5"/>
   <circle cx="${x}" cy="${y - h + 7}" r="3.2" fill="${color}"/>`
 
-/** Banda corta: etiqueta y texto en la misma línea, sin dibujo. */
-/**
- * Banda corta: etiqueta y texto en la misma línea. El texto arranca en x=250 y
- * solo le quedan ~510 unidades hasta el borde, así que si no cabe se parte en
- * dos renglones en vez de salirse del viewBox y verse cortado.
- */
-const NOTE_TEXT_X = 250
-const NOTE_MAX_CHARS = 62
-
-const splitNoteText = (text) => {
-  const value = String(text || '')
-  if (value.length <= NOTE_MAX_CHARS) return [value]
-
-  const words = value.split(' ')
-  const lines = ['', '']
-  let index = 0
-  words.forEach((word) => {
-    const candidate = lines[index] ? `${lines[index]} ${word}` : word
-    if (index === 0 && candidate.length > NOTE_MAX_CHARS) index = 1
-    lines[index] = lines[index] ? `${lines[index]} ${word}` : word
-  })
-  return lines.filter(Boolean)
+/** Dado con su resultado: verde si vale, rojo si no, dorado si es neutro. */
+const die = (x, y, n, tone) => {
+  const col = tone === 'ok' ? C.ok : tone === 'ko' ? C.ko : C.act
+  const fill = tone === 'ok' ? 'rgba(127,191,106,.12)' : tone === 'ko' ? 'rgba(201,88,79,.12)' : 'rgba(214,190,132,.16)'
+  return `<rect x="${x}" y="${y}" width="38" height="38" rx="8" fill="${fill}" stroke="${col}" stroke-width="1.6"/>
+    <text class="zl-lab" x="${x + 19}" y="${y + 25}" text-anchor="middle" fill="${col}">${n}</text>`
 }
 
-const note = (y, title, text) => {
-  const lines = splitNoteText(text)
-  const firstY = lines.length > 1 ? y + 23 : y + 32
-  return `
-  <rect x="0" y="${y}" width="${W}" height="52" rx="10" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.08)"/>
-  <text class="zl-lab" x="22" y="${y + 32}">${title}</text>
-  ${lines.map((line, index) => `<text class="zl-body" x="${NOTE_TEXT_X}" y="${firstY + index * 19}">${line}</text>`).join('')}`
+/* ── Maquetación automática ─────────────────────────────────────────────────
+   Las filas y las notas ya no llevan su posición escrita a mano. Cada figura es
+   una lista de bloques que se apilan solos, y cada dibujo se coloca debajo del
+   título de su fila midiendo lo que ocupa. Así un dibujo nunca pisa el título,
+   ni una nota de dos renglones se sale de su caja.
+
+   Dentro de `draw` las coordenadas siguen siendo libres: solo importa la
+   posición de unas piezas respecto a otras. La fila mide el dibujo y lo baja o
+   lo sube entero hasta su hueco.                                              */
+
+const FONT_PX = { 'zl-mini': 12, 'zl-dim': 14, 'zl-val': 17, 'zl-lab': 15, 'zl-body': 15.5, 'zl-step': 21 }
+
+const attr = (tag, name) => {
+  const match = new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(tag)
+  return match ? match[1] : null
+}
+const num = (tag, name, fallback = 0) => {
+  const value = attr(tag, name)
+  return value === null ? fallback : Number.parseFloat(value)
+}
+
+/** Recorre un `d` sencillo (M L H V y sus relativas) y devuelve las Y que toca. */
+const pathYs = (d) => {
+  const ys = []
+  let y = 0
+  const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+/g) || []
+  let command = ''
+  let index = 0
+  const next = () => Number.parseFloat(tokens[index++])
+  while (index < tokens.length) {
+    if (/[a-zA-Z]/.test(tokens[index])) { command = tokens[index++]; continue }
+    if (command === 'M' || command === 'L') { next(); y = next() }
+    else if (command === 'm' || command === 'l') { next(); y += next() }
+    else if (command === 'V') y = next()
+    else if (command === 'v') y += next()
+    else if (command === 'H' || command === 'h') next()
+    else { next(); continue }
+    ys.push(y)
+  }
+  return ys
+}
+
+/** Borde superior e inferior de un dibujo, leyendo sus propias etiquetas. */
+const drawExtent = (svg) => {
+  let top = Infinity
+  let bottom = -Infinity
+  const grow = (a, b) => { top = Math.min(top, a, b); bottom = Math.max(bottom, a, b) }
+  const offsets = [0]
+  const tags = svg.match(/<\/?[a-zA-Z][^>]*>/g) || []
+  tags.forEach((tag) => {
+    const name = /^<\/?([a-zA-Z]+)/.exec(tag)[1]
+    const dy = offsets[offsets.length - 1]
+    if (tag.startsWith('</')) { if (name === 'g' && offsets.length > 1) offsets.pop(); return }
+    if (name === 'g') {
+      const move = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(attr(tag, 'transform') || '')
+      offsets.push(dy + (move ? Number.parseFloat(move[2]) : 0))
+      return
+    }
+    const stroke = num(tag, 'stroke-width', 1) / 2
+    if (name === 'circle') {
+      const cy = num(tag, 'cy') + dy
+      const r = num(tag, 'r') + stroke
+      grow(cy - r, cy + r)
+    } else if (name === 'rect') {
+      const y = num(tag, 'y') + dy
+      grow(y - stroke, y + num(tag, 'height') + stroke)
+    } else if (name === 'line') {
+      const pad = /marker-/.test(tag) ? 6 : stroke
+      grow(num(tag, 'y1') + dy - pad, num(tag, 'y2') + dy + pad)
+      grow(num(tag, 'y1') + dy + pad, num(tag, 'y2') + dy - pad)
+    } else if (name === 'text') {
+      const size = FONT_PX[attr(tag, 'class')] || 14
+      const y = num(tag, 'y') + dy
+      grow(y - size * 0.8, y + size * 0.28)
+    } else if (name === 'path') {
+      pathYs(attr(tag, 'd') || '').forEach((y) => grow(y + dy - 4, y + dy + 4))
+    }
+  })
+  return Number.isFinite(top) ? [top, bottom] : null
+}
+
+const ROW_GAP = 12
+const TITLE_ZONE = 58      // del borde de la fila al hueco del dibujo
+const ROW_PAD_BOTTOM = 20
+const LINE_H = 26
+const TEXT_X = 400
+
+/**
+ * Una fila = un caso. Insignia y título arriba a la izquierda, dibujo debajo y la
+ * explicación a la derecha, centrada con el dibujo.
+ */
+const row = ({ tone = 'plain', ok = null, num: stepNumber = null, title = '', lines = [], draw = '' }) => (y) => {
+  const fill = tone === 'ok' ? 'rgba(127,191,106,.05)' : tone === 'ko' ? 'rgba(201,88,79,.05)' : 'rgba(255,255,255,.025)'
+  const stroke = tone === 'ok' ? 'rgba(127,191,106,.28)' : tone === 'ko' ? 'rgba(201,88,79,.28)' : 'rgba(255,255,255,.08)'
+  const col = ok === true ? C.ok : ok === false ? C.ko : C.act
+  const badge = stepNumber !== null
+    ? step(34, y + 30, stepNumber)
+    : ok === null ? '' : `
+    <circle cx="34" cy="${y + 30}" r="14" fill="${ok ? '#1d2a19' : '#2a1a18'}" stroke="${col}" stroke-width="2"/>
+    <text class="zl-mini" x="34" y="${y + 35}" text-anchor="middle" fill="${col}">${ok ? 'SÍ' : 'NO'}</text>`
+  const titleX = stepNumber === null && ok === null ? 22 : 58
+
+  const extent = draw ? drawExtent(draw) : null
+  const textH = lines.length * LINE_H
+  let height
+  let textTop
+  let drawing = ''
+  if (extent) {
+    const drawH = extent[1] - extent[0]
+    const zone = Math.max(drawH, textH)
+    height = Math.round(TITLE_ZONE + zone + ROW_PAD_BOTTOM)
+    const shift = y + TITLE_ZONE + (zone - drawH) / 2 - extent[0]
+    drawing = `<g transform="translate(0,${shift.toFixed(1)})">${draw}</g>`
+    textTop = y + TITLE_ZONE + (zone - textH) / 2
+  } else {
+    // Sin dibujo, el texto comparte renglón con el título y la fila se queda baja.
+    height = Math.max(64, 24 + textH + 14)
+    textTop = y + (height - textH) / 2
+  }
+
+  const svg = `
+    <rect x="0" y="${y}" width="${W}" height="${height}" rx="10" fill="${fill}" stroke="${stroke}"/>
+    ${badge}
+    <text class="zl-lab" x="${titleX}" y="${y + 36}" fill="${col}">${title}</text>
+    ${lines.map((l, i) => `<text class="${l.cls || 'zl-body'}" x="${TEXT_X}" y="${(textTop + 18 + i * LINE_H).toFixed(1)}"${l.fill ? ` fill="${l.fill}"` : ''}>${l.t}</text>`).join('')}
+    ${drawing}`
+  return { height, svg }
+}
+
+/**
+ * Banda corta: etiqueta a la izquierda y texto a la derecha. El texto se parte
+ * en los renglones que haga falta y la banda crece con ellos.
+ */
+const NOTE_TEXT_X = 270
+const NOTE_MAX_CHARS = 58
+const NOTE_LINE_H = 21
+
+const wrapNote = (text) => {
+  const value = String(text || '')
+  // Renglones parejos: si hacen falta dos, que no quede una palabra suelta abajo.
+  const count = Math.ceil(value.length / NOTE_MAX_CHARS)
+  const limit = count > 1 ? Math.min(NOTE_MAX_CHARS, Math.ceil(value.length / count) + 6) : NOTE_MAX_CHARS
+  const lines = []
+  let current = ''
+  value.split(' ').forEach((word) => {
+    const candidate = current ? `${current} ${word}` : word
+    if (current && candidate.length > limit) {
+      lines.push(current)
+      current = word
+    } else {
+      current = candidate
+    }
+  })
+  if (current) lines.push(current)
+  return lines
+}
+
+const note = (title, text) => (y) => {
+  const lines = wrapNote(text)
+  const height = Math.max(52, 30 + lines.length * NOTE_LINE_H)
+  const firstY = y + height / 2 - ((lines.length - 1) * NOTE_LINE_H) / 2 + 5.5
+  const svg = `
+  <rect x="0" y="${y}" width="${W}" height="${height}" rx="10" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.08)"/>
+  <text class="zl-lab" x="22" y="${y + height / 2 + 5.5}">${title}</text>
+  ${lines.map((line, index) => `<text class="zl-body" x="${NOTE_TEXT_X}" y="${(firstY + index * NOTE_LINE_H).toFixed(1)}">${line}</text>`).join('')}`
+  return { height, svg }
 }
 
 /**
@@ -154,90 +274,110 @@ const note = (y, title, text) => {
  */
 const oneLine = (html) => html.replace(/\s*\n\s*/g, ' ').trim()
 
-const figure = (title, alt, height, body) => oneLine(`<figure class="rules-diagram">
+const HEAD_H = 76
+
+/**
+ * Figura completa: cabecera y bloques apilados. `after` recibe dónde ha quedado
+ * cada bloque, por si hay que dibujar algo que los una (la vuelta del turno).
+ */
+const diagram = (title, alt, [headTitle, headSub], blocks, after = null) => {
+  let y = HEAD_H
+  const placed = []
+  const parts = blocks.map((block) => {
+    const { height, svg } = block(y)
+    placed.push({ y, height })
+    y += height + ROW_GAP
+    return svg
+  })
+  let bottom = y - ROW_GAP
+  let extra = ''
+  if (after) {
+    const result = after({ placed, bottom })
+    extra = result.svg
+    bottom = result.bottom
+  }
+  const height = Math.round(bottom + 14)
+  return oneLine(`<figure class="rules-diagram">
 <svg viewBox="0 0 ${W} ${height}" role="img" aria-label="${alt}">
   <defs>${DEFS}</defs>
   <rect width="${W}" height="${height}" fill="url(#zl-grid)"/>
-  ${body}
+  <text class="zl-step" x="0" y="24">${headTitle}</text>
+  <text class="zl-body" x="0" y="52" fill="${C.soft}">${headSub}</text>
+  ${parts.join('')}
+  ${extra}
 </svg>
 <figcaption>${title}</figcaption>
 </figure>`)
-
-const head = (title, sub) => `
-  <text class="zl-step" x="0" y="24">${title}</text>
-  <text class="zl-body" x="0" y="52" fill="${C.soft}">${sub}</text>`
+}
 
 /* ── Coherencia de escuadra ─────────────────────────────────────────────────
    "cada miniatura de una escuadra debe mantenerse a 1" o menos de al menos otra
    miniatura de la misma escuadra... en línea, en cuña o agrupada."            */
-const squadCoherence = figure(
+const squadCoherence = diagram(
   'Coherencia de escuadra',
   'Formaciones válidas de una escuadra y un caso con la cadena rota',
-  792,
-  `
-  ${head('Coherencia de escuadra', 'Cada miniatura a 1" o menos de otra, y alguna a 1" o menos del Capitán.')}
-
-  ${row(76, 124, {
+  ['Coherencia de escuadra', 'Cada miniatura a 1" o menos de otra, y alguna a 1" o menos del Capitán.'],
+  [
+  row({
     tone: 'ok', ok: true, title: 'En línea',
     lines: [{ t: 'Mientras cada eslabón mida 1" o menos,' }, { t: 'la cadena aguanta.' }],
     draw: `${captainBase(70, 148)}${[1, 2, 3].map((i) => base(70 + i * 48, 148, C.ally)).join('')}
       ${[0, 1, 2].map((i) => `<line x1="${87 + i * 48}" y1="148" x2="${101 + i * 48}" y2="148" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>`).join('')}
       ${cap(70, 185, 'Capitán', C.ally)}
       <text class="zl-dim" x="180" y="185" text-anchor="middle">cada enlace ≤ 1"</text>`,
-  })}
+  }),
 
-  ${row(212, 136, {
+  row({
     tone: 'ok', ok: true, title: 'En cuña',
     lines: [{ t: 'La formación es libre: la regla solo' }, { t: 'pide que nadie quede suelto.' }],
     draw: `${captainBase(142, 262)}${base(100, 300, C.ally)}${base(184, 300, C.ally)}${base(142, 324, C.ally)}
       <line x1="130" y1="275" x2="115" y2="288" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>
       <line x1="154" y1="275" x2="169" y2="288" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>
       <line x1="115" y1="311" x2="128" y2="318" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>`,
-  })}
+  }),
 
-  ${row(360, 140, {
+  row({
     tone: 'ok', ok: true, title: 'Agrupada',
     lines: [{ t: 'En línea, en cuña o agrupada:' }, { t: 'las tres valen.' }],
     draw: `${captainBase(150, 424)}${base(190, 424, C.ally)}${base(150, 464, C.ally)}${base(190, 464, C.ally)}
       <line x1="167" y1="424" x2="173" y2="424" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>
       <line x1="150" y1="441" x2="150" y2="447" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>`,
-  })}
+  }),
 
-  ${row(512, 132, {
+  row({
     tone: 'ko', ok: false, title: 'Cadena rota',
     lines: [{ t: 'Esa miniatura no está a 1" o menos' }, { t: 'de ninguna otra de su escuadra.' }],
     draw: `${captainBase(200, 580)}${base(238, 580, C.ally)}
       <line x1="217" y1="580" x2="221" y2="580" stroke="${C.ally}" stroke-width="1.6" stroke-dasharray="3 3"/>
       ${base(360, 580, C.ally)}
       ${dim(256, 580, 342, 580, 'más de 1"')}`,
-  })}
+  }),
 
-  ${note(660, 'Tras una baja', 'Si se rompe la coherencia, coloca otra superviviente en su hueco, sin gastar Movimiento.')}
+  note('Tras una baja', 'Si se rompe la coherencia, coloca otra superviviente en su hueco, sin gastar Movimiento.'),
 
-  ${note(724, 'Si queda una miniatura', 'No necesita mantener coherencia.')}`,
+  note('Si queda una miniatura', 'No necesita mantener coherencia.'),
+  ],
 )
 
 /* ── Línea de visión ────────────────────────────────────────────────────────
    "tiene línea de visión si puede ver cualquier parte de la miniatura objetivo";
    "la escenografía de bloqueo, aunque asome parte de la miniatura, y otra
    miniatura, aliada o enemiga, que tape por completo al objetivo".           */
-const lineOfSight = figure(
+const lineOfSight = diagram(
   'Línea de visión: visible, bloqueada por escenografía y bloqueada por otra miniatura',
   'Tres casos de línea de visión',
-  576,
-  `
-  ${head('Línea de visión', 'Las unidades ven en 360°: la orientación de la miniatura no limita nada.')}
-
-  ${row(76, 132, {
+  ['Línea de visión', 'Las unidades ven en 360°: la orientación de la miniatura no limita nada.'],
+  [
+  row({
     tone: 'ok', ok: true, title: 'Se ve una parte',
     lines: [{ t: 'Basta con ver cualquier parte del objetivo.' }, { t: 'Puede ser atacado a distancia.', cls: 'zl-lab', fill: C.ok }],
     draw: `${base(66, 158, C.act)}${cap(66, 192, 'Atacante', C.act)}
       ${wall(158, 122, 24, 58)}
       ${base(286, 158, C.enemy)}${cap(286, 192, 'Objetivo', C.enemy)}
       <line x1="83" y1="152" x2="266" y2="144" stroke="${C.ink}" stroke-width="1.8" marker-end="url(#zl-shot)"/>`,
-  })}
+  }),
 
-  ${row(220, 132, {
+  row({
     tone: 'ko', ok: false, title: 'Escenografía de bloqueo',
     lines: [{ t: 'Corta la visión aunque asome una parte.' }, { t: 'No puede ser atacado.', cls: 'zl-lab', fill: C.ko }],
     draw: `${base(66, 302, C.act)}${cap(66, 336, 'Atacante', C.act)}
@@ -245,9 +385,9 @@ const lineOfSight = figure(
       ${base(300, 302, C.enemy)}${cap(300, 336, 'Objetivo', C.enemy)}
       <line x1="83" y1="302" x2="152" y2="302" stroke="${C.ko}" stroke-width="1.8" stroke-dasharray="5 4"/>
       ${cross(174, 302)}`,
-  })}
+  }),
 
-  ${row(364, 132, {
+  row({
     tone: 'ko', ok: false, title: 'La tapa otra miniatura',
     lines: [{ t: 'Una miniatura aliada o enemiga que bloquee' }, { t: 'por completo cuenta igual que un muro.' }],
     draw: `${base(66, 446, C.act)}${cap(66, 480, 'Atacante', C.act)}
@@ -255,9 +395,10 @@ const lineOfSight = figure(
       ${base(306, 446, C.enemy)}${cap(306, 480, 'Objetivo', C.enemy)}
       <line x1="83" y1="446" x2="162" y2="446" stroke="${C.ko}" stroke-width="1.8" stroke-dasharray="5 4"/>
       ${cross(186, 412, 9)}`,
-  })}
+  }),
 
-  ${note(512, 'Una excepción', 'Fuego indirecto: la Artillería ataca sin línea de visión.')}`,
+  note('Una excepción', 'Fuego indirecto: la Artillería ataca sin línea de visión.'),
+  ],
 )
 
 /* ── Cargar ─────────────────────────────────────────────────────────────────
@@ -266,63 +407,60 @@ const lineOfSight = figure(
    arma de cuerpo a cuerpo. Si no llega, se queda donde haya llegado"; si ambas
    unidades sobreviven, permanecen en contacto y la activación termina.
    El ejemplo (Movimiento 5", un 3 en el dado, enemigo a 6") es el del reglamento. */
-const charge = figure(
+const charge = diagram(
   'Cargar: tirar, llegar, atacar y permanecer en contacto',
   'Una carga que llega y mantiene el contacto, y otra que se queda corta',
-  664,
-  `
-  ${head('Cargar', 'Elige el objetivo, tira 1D6 y mueve hasta Movimiento + el resultado.')}
-
-  ${row(76, 140, {
+  ['Cargar', 'Elige el objetivo, tira 1D6 y mueve hasta Movimiento + el resultado.'],
+  [
+  row({
     num: '1', title: 'Tira 1D6 y mueve',
     lines: [{ t: 'Movimiento 5" + un 3 en el dado = 8"' }, { t: 'El objetivo está a 6": llega.', cls: 'zl-lab' }],
     draw: `${base(66, 172, C.act)}${cap(66, 208, 'Carga', C.act)}
       ${base(320, 172, C.enemy)}${cap(320, 208, 'Objetivo', C.enemy)}
       <line x1="85" y1="172" x2="300" y2="172" stroke="${C.act}" stroke-width="2.5" marker-end="url(#zl-shot)"/>
       ${dim(66, 142, 320, 142, 'Objetivo a 6"')}`,
-  })}
+  }),
 
-  ${row(228, 132, {
+  row({
     num: '2', title: 'Llega: ataca',
     lines: [{ t: 'Ataca con su arma cuerpo a cuerpo' }, { t: 'siguiendo la Secuencia de ataque.' }],
     draw: `${base(160, 306, C.act)}${base(194, 306, C.enemy)}
       ${cap(177, 344, 'en contacto', C.act)}`,
-  })}
+  }),
 
-  ${row(372, 132, {
+  row({
     num: '3', title: 'Permanecen en contacto',
     lines: [{ t: 'Si sobreviven, siguen peana con peana.' }, { t: 'No disparan ni reciben disparos.' }],
     draw: `${base(160, 450, C.act)}${base(194, 450, C.enemy)}
       ${cap(177, 488, 'continúan en combate', C.act)}`,
-  })}
+  }),
 
-  ${row(516, 132, {
+  row({
     tone: 'ko', ok: false, title: 'Carga fallida',
     lines: [{ t: 'Avanza hasta donde pueda llegar.' }, { t: 'Se queda allí sin atacar y termina.', cls: 'zl-lab', fill: C.ko }],
     draw: `${base(130, 594, C.act)}${base(270, 594, C.enemy)}
       ${dim(149, 594, 251, 594, 'no alcanza', -12)}
       ${cap(130, 632, 'se queda aquí', C.ko)}`,
-  })}`,
+  }),
+  ],
 )
 /* ── Retirarse del combate ──────────────────────────────────────────────────
    Movimiento normal, sin 1D6; termina a 1" o más de todos los enemigos.
    Consume la activación e impide atacar durante el resto de esa fase.
    Sin espacio o Movimiento suficiente para salir, no puede retirarse.       */
-const retreat = figure(
+const retreat = diagram(
   'Retirarse del combate',
   'Una unidad abandona el contacto con su Movimiento normal y queda al menos a una pulgada del enemigo; otra no tiene salida',
-  688,
-  `
-  ${head('Retirarse del combate', 'Salir consume la activación: usa solo Movimiento, sin tirar 1D6.')}
-
-  ${row(76, 132, {
+  ['Retirarse del combate', 'Salir consume la activación: usa solo Movimiento, sin tirar 1D6.'],
+  [
+  row({
     num: '1', title: 'Empieza en contacto',
     lines: [{ t: 'La unidad decide retirarse del combate.' }, { t: 'Parte de una posición peana con peana.' }],
     draw: `${base(160, 154, C.act)}${base(194, 154, C.enemy)}
       ${cap(177, 192, 'en contacto', C.act)}`,
-  })}
+  }),
 
-  ${row(220, 164, {
+  row({
     num: '2', title: 'Retirada válida',
     lines: [
       { t: 'Mueve hasta su Movimiento normal.' },
@@ -335,9 +473,9 @@ const retreat = figure(
       ${cap(168, 282, 'hasta Movimiento', C.act)}
       ${dim(115, 348, 257, 348, '1" o más', -10)}
       ${cap(98, 374, 'se retira', C.act)}`,
-  })}
+  }),
 
-  ${row(396, 152, {
+  row({
     tone: 'ko', ok: false, title: 'Sin salida válida',
     lines: [
       { t: 'Si no hay hueco o no alcanza una' },
@@ -349,24 +487,23 @@ const retreat = figure(
       ${base(166, 448, C.enemy)}${base(166, 516, C.enemy)}
       ${cross(270, 476, 12)}
       ${cap(270, 516, 'sin hueco', C.ko)}`,
-  })}
+  }),
 
-  ${note(560, 'Consume la activación', 'Al retirarse, no hace nada más ni ataca el resto de esa fase.')}
+  note('Consume la activación', 'Al retirarse, no hace nada más ni ataca el resto de esa fase.'),
 
-  ${note(624, 'En escuadra', 'Todos los integrantes deben salir y mantener la coherencia.')}`,
+  note('En escuadra', 'Todos los integrantes deben salir y mantener la coherencia.'),
+  ],
 )
 /* ── Cobertura ──────────────────────────────────────────────────────────────
    Escenografía de cobertura: "la peana en contacto con el elemento, y este tiene
    que quedar entre ella y el atacante"; "una escuadra se beneficia si la mitad
    o más de sus integrantes están en ella".                                   */
-const cover = figure(
+const cover = diagram(
   'Cuándo hay cobertura y cuándo no',
   'Tres casos de cobertura',
-  768,
-  `
-  ${head('Escenografía de cobertura', 'Hacen falta dos cosas: peana en contacto con el elemento y que el elemento se interponga.')}
-
-  ${row(76, 132, {
+  ['Escenografía de cobertura', 'Hacen falta dos cosas: peana en contacto con el elemento y que el elemento se interponga.'],
+  [
+  row({
     tone: 'ok', ok: true, title: 'Hay cobertura',
     lines: [
       { t: 'Defensa 4+ → 3+.', cls: 'zl-lab', fill: C.ok },
@@ -376,18 +513,18 @@ const cover = figure(
       ${wall(236, 122, 22, 58)}
       ${base(276, 158, C.enemy)}${cap(276, 192, 'Objetivo', C.enemy)}
       <line x1="83" y1="154" x2="254" y2="146" stroke="${C.ink}" stroke-width="1.8" marker-end="url(#zl-shot)"/>`,
-  })}
+  }),
 
-  ${row(220, 132, {
+  row({
     tone: 'ko', ok: false, title: 'Sin contacto de peana',
     lines: [{ t: 'Si la peana no toca el elemento,' }, { t: 'no hay cobertura.', cls: 'zl-lab', fill: C.ko }],
     draw: `${base(66, 302, C.act)}${cap(66, 336, 'Atacante', C.act)}
       ${wall(190, 266, 22, 58)}
       ${base(306, 302, C.enemy)}${cap(306, 336, 'Objetivo', C.enemy)}
       ${dim(214, 302, 287, 302, 'separada', -12)}`,
-  })}
+  }),
 
-  ${row(364, 132, {
+  row({
     tone: 'ko', ok: false, title: 'No queda en medio',
     lines: [
       { t: 'Si el elemento no está entre ella y el' },
@@ -397,15 +534,16 @@ const cover = figure(
       ${base(300, 452, C.enemy)}${cap(300, 416, 'Objetivo', C.enemy)}
       ${wall(319, 432, 22, 40)}
       <line x1="83" y1="452" x2="280" y2="452" stroke="${C.ink}" stroke-width="1.8" marker-end="url(#zl-shot)"/>`,
-  })}
+  }),
 
-  ${note(512, 'Quién no la tiene', 'Las unidades de rol Pesado y Fuego pesado nunca la tienen.')}
+  note('Quién no la tiene', 'Las unidades de rol Pesado y Fuego pesado nunca la tienen.'),
 
-  ${note(576, 'Escuadras', 'Tienen cobertura si la mitad o más de sus integrantes están en ella.')}
+  note('Escuadras', 'Tienen cobertura si la mitad o más de sus integrantes están en ella.'),
 
-  ${note(640, 'Certera', 'Las armas con Certera la ignoran: el objetivo no mejora su Defensa.')}
+  note('Certera', 'Las armas con Certera la ignoran: el objetivo no mejora su Defensa.'),
 
-  ${note(704, 'Atrincherado', 'Los Hostigadores en cobertura mejoran en 1 la Precisión al disparar.')}`,
+  note('Atrincherado', 'Los Hostigadores en cobertura mejoran en 1 la Precisión al disparar.'),
+  ],
 )
 
 /* ── Control de un puesto de mando ──────────────────────────────────────────
@@ -413,14 +551,12 @@ const cover = figure(
    de ambos, lo controla el que sume más Valor"; "Si no hay ninguna unidad, o hay
    empate, el puesto sigue siendo de quien lo tuviera"; Pesado y Fuego pesado no
    aportan Valor.                                                               */
-const commandPost = figure(
+const commandPost = diagram(
   'Cómo se decide el control de un puesto de mando',
   'Qué cuenta como estar dentro y cálculo del control por Valor',
-  668,
-  `
-  ${head('Control de un puesto de mando · al final del turno', 'Lo controla quien sume más Valor en él.')}
-
-  ${row(76, 150, {
+  ['Control de un puesto de mando · al final del turno', 'Lo controla quien sume más Valor en él.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Qué cuenta como estar dentro',
     lines: [
       { t: 'La mitad o más de la peana en su área.' },
@@ -440,9 +576,9 @@ const commandPost = figure(
       <circle cx="366" cy="140" r="11" fill="#2a1a18" stroke="${C.ko}" stroke-width="2"/>
       <text class="zl-mini" x="366" y="144" text-anchor="middle" fill="${C.ko}">NO</text>
       ${cap(300, 224, 'Menos de la mitad', C.ko)}`,
-  })}
+  }),
 
-  ${row(238, 230, {
+  row({
     tone: 'plain', ok: null, title: 'Quién suma y quién no',
     lines: [
       { t: 'Suma el Valor de las que estén dentro.' },
@@ -453,27 +589,26 @@ const commandPost = figure(
       ${base(186, 306, C.ally)}<text class="zl-val" x="218" y="301">2</text>
       ${base(124, 400, C.ally)}<text class="zl-val" x="90" y="428">4</text>
       ${base(258, 322, C.enemy)}<text class="zl-val" x="290" y="317">3</text>`,
-  })}
+  }),
 
-  ${note(480, 'Un solo jugador', 'Si solo hay unidades de un jugador, el puesto es suyo.')}
+  note('Un solo jugador', 'Si solo hay unidades de un jugador, el puesto es suyo.'),
 
-  ${note(544, 'No aportan Valor', 'Las unidades de rol Pesado y Fuego pesado, aunque estén solas.')}
+  note('No aportan Valor', 'Las unidades de rol Pesado y Fuego pesado, aunque estén solas.'),
 
-  ${note(608, 'Empate o vacío', 'El puesto sigue bajo el control de quien lo tuviera.')}`,
+  note('Empate o vacío', 'El puesto sigue bajo el control de quien lo tuviera.'),
+  ],
 )
 
 
 /* ── Medición de distancias ─────────────────────────────────────────────────
    "desde el punto más cercano de la peana de la unidad que actúa hasta el punto
    más cercano del objetivo"; "pueden medirse en cualquier momento".          */
-const measurement = figure(
+const measurement = diagram(
   'Cómo se miden las distancias',
   'Medición de peana a peana entre los puntos más cercanos',
-  300,
-  `
-  ${head('Medición de distancias', 'Todas las distancias se miden en pulgadas (").')}
-
-  ${row(76, 132, {
+  ['Medición de distancias', 'Todas las distancias se miden en pulgadas (").'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'De peana a peana',
     lines: [
       { t: 'Del punto más cercano de tu peana al' },
@@ -484,52 +619,53 @@ const measurement = figure(
       ${dim(107, 158, 283, 158, 'se mide esto')}
       <circle cx="107" cy="158" r="3" fill="${C.dim}"/>
       <circle cx="283" cy="158" r="3" fill="${C.dim}"/>`,
-  })}
+  }),
 
-  ${note(220, 'Se puede medir siempre', 'En cualquier momento. Si hay duda, se remide.')}`,
+  note('Se puede medir siempre', 'En cualquier momento. Si hay duda, se remide.'),
+  ],
 )
 
 /* ── Estructura del turno ───────────────────────────────────────────────────
    "Cada turno empieza con la fase de despliegue... Después, cada jugador juega su
    fase... Cuando todos han jugado su fase, el turno termina"; al final se calcula
    el control de los puestos y se cuentan los puntos.                          */
-const turnStructure = figure(
+const turnStructure = diagram(
   'Cómo fluye un turno',
   'Fase de despliegue, fase de cada jugador y fin del turno',
-  456,
-  `
-  ${head('Estructura del turno', 'El turno empieza con el despliegue y sigue con la fase de cada jugador.')}
-
-  ${row(76, 96, {
+  ['Estructura del turno', 'El turno empieza con el despliegue y sigue con la fase de cada jugador.'],
+  [
+  row({
     num: '1', title: 'Fase de despliegue',
     lines: [{ t: 'Una unidad desde la Reserva por cada' }, { t: 'puesto de mando que controles.' }],
-  })}
+  }),
 
-  ${row(184, 96, {
+  row({
     num: '2', title: 'Fase de cada jugador',
     lines: [{ t: 'Activa todas sus unidades, una tras otra.' }, { t: 'Después le toca al siguiente.' }],
-  })}
+  }),
 
-  ${row(292, 96, {
+  row({
     num: '3', title: 'Fin del turno',
     lines: [{ t: 'Efectos de fin de turno, control de los' }, { t: 'puestos de mando y puntos.' }],
-  })}
+  }),
 
-  <path d="M${W - 30} 392 L${W - 30} 414 L12 414 L12 124" fill="none" stroke="${C.dim}" stroke-width="1.4"
+  ],
+  ({ placed, bottom }) => ({
+    svg: `<path d="M${W - 30} ${bottom + 4} L${W - 30} ${bottom + 26} L12 ${bottom + 26} L12 ${placed[0].y + 48}" fill="none" stroke="${C.dim}" stroke-width="1.4"
         stroke-dasharray="5 4" marker-end="url(#zl-dim)"/>
-  <text class="zl-dim" x="${W / 2}" y="438" text-anchor="middle">siguiente turno, de nuevo desde la fase de despliegue</text>`,
+  <text class="zl-dim" x="${W / 2}" y="${bottom + 50}" text-anchor="middle">siguiente turno, de nuevo desde la fase de despliegue</text>`,
+    bottom: bottom + 54,
+  }),
 )
 /* ── Activar una unidad ─────────────────────────────────────────────────────
    "Una unidad activada no puede volver a activarse ese turno. Para llevar el
    control, se puede marcar con cualquier elemento."                          */
-const activation = figure(
+const activation = diagram(
   'Cómo marcar una unidad activada',
   'Cómo se marca que una unidad ya se ha activado',
-  300,
-  `
-  ${head('Activar una unidad', 'Una opción de activación. Después no vuelve a activarse ese turno.')}
-
-  ${row(76, 132, {
+  ['Activar una unidad', 'Una opción de activación. Después no vuelve a activarse ese turno.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Márcala al activarla',
     lines: [
       { t: 'Vale cualquier elemento; por ejemplo, un' },
@@ -540,61 +676,71 @@ const activation = figure(
       <line x1="150" y1="158" x2="196" y2="158" stroke="${C.act}" stroke-width="2" marker-end="url(#zl-shot)"/>
       <circle cx="240" cy="158" r="26" fill="#2a1f10" stroke="#e08b2d" stroke-width="2.5"/>
       ${cap(240, 200, 'Activada', '#e08b2d')}`,
-  })}
+  }),
 
-  ${note(220, 'Una vez por turno', 'Una unidad activada no puede volver a activarse ese turno.')}`,
+  note('Una vez por turno', 'Una unidad activada no puede volver a activarse ese turno.'),
+  ],
 )
 
 /* ── Secuencia de ataque ────────────────────────────────────────────────────
    "Todo ataque, a distancia o cuerpo a cuerpo, se resuelve igual y siempre en
    este orden": objetivo, dados, Precisión, Defensa y 1 Vida por impacto.     */
-const attackSequence = figure(
+const attackSequence = diagram(
   'La secuencia de un ataque',
-  'Los cinco pasos de cualquier ataque, a distancia o cuerpo a cuerpo',
-  680,
-  `
-  ${head('Secuencia de ataque', 'A distancia y cuerpo a cuerpo, siempre en este orden.')}
-
-  ${row(76, 96, {
+  'Los cinco pasos de cualquier ataque, con un ejemplo de tres dados',
+  ['Secuencia de ataque', 'A distancia y cuerpo a cuerpo, siempre en este orden.'],
+  [
+  row({
     num: '1', title: 'Elegir objetivo',
     lines: [{ t: 'Dentro del Alcance. A distancia, a la vista;' }, { t: 'cuerpo a cuerpo, peana con peana.' }],
-  })}
+    draw: `${base(70, 100, C.act)}${cap(70, 136, 'Ataca', C.act)}
+      ${base(300, 100, C.enemy)}${cap(300, 136, 'Objetivo', C.enemy)}
+      ${dim(89, 100, 281, 100, 'dentro del Alcance', -12)}`,
+  }),
 
-  ${row(184, 96, {
+  row({
     num: '2', title: 'Tirar los dados',
     lines: [{ t: 'Tantos como indique el valor de Ataques' }, { t: 'del arma.' }],
-  })}
+    draw: `${die(60, 100, 2, 'six')}${die(106, 100, 4, 'six')}${die(152, 100, 5, 'six')}
+      ${cap(117, 160, 'Ataques 3D: tres dados', C.act)}`,
+  }),
 
-  ${row(292, 96, {
+  row({
     num: '3', title: 'Impactar',
     lines: [{ t: 'Cada dado que iguale o supere la' }, { t: 'Precisión del arma, impacta.' }],
-  })}
+    draw: `${die(60, 100, 2, 'ko')}${die(106, 100, 4, 'ok')}${die(152, 100, 5, 'ok')}
+      ${cap(117, 160, 'Precisión 4+: dos impactos', C.ok)}`,
+  }),
 
-  ${row(400, 96, {
+  row({
     num: '4', title: 'Defensa',
     lines: [{ t: 'Un dado por impacto: con la Defensa o' }, { t: 'más, el defensor lo bloquea.' }],
-  })}
+    draw: `${die(83, 100, 6, 'ok')}${die(129, 100, 3, 'ko')}
+      ${cap(117, 160, 'Defensa 4+: bloquea uno', C.enemy)}`,
+  }),
 
-  ${row(508, 96, {
+  row({
     num: '5', title: 'Quitar Vidas',
     lines: [{ t: 'Cada impacto no bloqueado quita' }, { t: '1 Vida.' }],
-  })}
+    draw: `${base(84, 100, C.enemy)}
+      <line x1="106" y1="100" x2="138" y2="100" stroke="${C.ko}" stroke-width="2" marker-end="url(#zl-shot)"/>
+      ${chip(146, 83, 92, '−1 Vida', C.ko)}`,
+  }),
 
-  ${note(616, 'Habilidades', 'Directo se salta el paso 3; Golpe crítico y Perforante cambian el 4; Ráfaga, Pesada y Disparo certero suman dados.')}`,
+  note('Habilidades', 'Directo se salta el paso 3; Golpe crítico y Perforante cambian el 4; Ráfaga, Pesada y Disparo certero suman dados.'),
+  ],
 )
 /* ── Opciones de activación ─────────────────────────────────────────────────
    "Sin contacto enemigo, la unidad elige una de estas tres opciones: Avanzar
    (se mueve hasta su Movimiento y después puede disparar), Correr (tira 1D6 y se
    mueve hasta su Movimiento + el resultado; no puede atacar) y Cargar (elige un
    enemigo, tira 1D6 y se mueve hasta Movimiento + el resultado para atacarlo)". */
-const activationOptions = figure(
+const activationOptions = diagram(
   'Opciones de activación fuera del combate',
   'Avanzar y disparar, Correr o Cargar',
-  568,
-  `
-  ${head('Opciones de activación', 'Sin contacto enemigo, la unidad elige una de las tres.')}
-
-  ${row(76, 132, {
+  ['Opciones de activación', 'Sin contacto enemigo, la unidad elige una de las tres.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Avanzar',
     lines: [{ t: 'Mueve hasta su Movimiento y después' }, { t: 'puede disparar, sin penalización.', cls: 'zl-lab' }],
     draw: `${ghost(56, 158)}
@@ -602,9 +748,9 @@ const activationOptions = figure(
       ${base(164, 158, C.act)}${cap(164, 192, 'avanza', C.act)}
       <line x1="183" y1="158" x2="288" y2="158" stroke="${C.ink}" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#zl-shot)"/>
       ${base(308, 158, C.enemy)}${cap(308, 192, 'dispara', C.enemy)}`,
-  })}
+  }),
 
-  ${row(220, 132, {
+  row({
     tone: 'plain', ok: null, title: 'Correr',
     lines: [{ t: 'Tira 1D6 y mueve hasta Movimiento +' }, { t: 'el resultado. No puede atacar.', cls: 'zl-lab', fill: C.ko }],
     draw: `${ghost(56, 302)}
@@ -612,9 +758,9 @@ const activationOptions = figure(
       ${base(318, 302, C.act)}
       ${dim(56, 272, 318, 272, 'Movimiento + 1D6')}
       ${cap(318, 336, 'sin atacar', C.ko)}`,
-  })}
+  }),
 
-  ${row(364, 132, {
+  row({
     tone: 'plain', ok: null, title: 'Cargar',
     lines: [{ t: 'Elige un enemigo, tira 1D6 y mueve hasta' }, { t: 'Movimiento + el resultado para atacarlo.', cls: 'zl-lab' }],
     draw: `${ghost(56, 446)}
@@ -622,22 +768,21 @@ const activationOptions = figure(
       ${base(274, 446, C.act)}${base(308, 446, C.enemy)}
       ${dim(56, 416, 274, 416, 'Movimiento + 1D6')}
       ${cap(291, 480, 'ataca cuerpo a cuerpo', C.act)}`,
-  })}
+  }),
 
-  ${note(508, 'En contacto', 'Ataca cuerpo a cuerpo o retírate con Movimiento normal, sin atacar.')}`,
+  note('En contacto', 'Ataca cuerpo a cuerpo o retírate con Movimiento normal, sin atacar.'),
+  ],
 )
 /* ── Vidas en escuadras ─────────────────────────────────────────────────────
    "Los impactos no bloqueados de un ataque se suman en un único total, que el
    defensor va asignando: elige una miniatura, le quita Vidas hasta eliminarla y,
-   si sobran, elige la siguiente"; el Héroe recibe impactos después del Capitán.           */
-const squadDamage = figure(
+   si sobran, elige la siguiente"; el Capitán es el último en recibirlos.       */
+const squadDamage = diagram(
   'Cómo se reparten los impactos en una escuadra',
   'Todos los impactos van a una miniatura hasta eliminarla, y los que sobran pasan a otra',
-  552,
-  `
-  ${head('Vidas en una escuadra', 'Asigna los impactos no bloqueados a una miniatura hasta eliminarla.')}
-
-  ${row(76, 150, {
+  ['Vidas en una escuadra', 'Asigna los impactos no bloqueados a una miniatura hasta eliminarla.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Elige quién los recibe',
     lines: [
       { t: 'El dueño de la escuadra elige la miniatura' },
@@ -646,9 +791,9 @@ const squadDamage = figure(
     draw: `${captainBase(60, 172, 15)}${[100, 140, 180, 220].map((x) => base(x, 172, C.ally, 15)).join('')}
       <line x1="100" y1="124" x2="100" y2="152" stroke="${C.ko}" stroke-width="2.2" marker-end="url(#zl-shot)"/>
       ${cap(100, 210, 'todos los impactos aquí', C.ko)}`,
-  })}
+  }),
 
-  ${row(238, 150, {
+  row({
     tone: 'plain', ok: null, title: 'Si cae y sobran',
     lines: [
       { t: 'Solo entonces se elige otra miniatura,' },
@@ -658,24 +803,23 @@ const squadDamage = figure(
       ${cross(100, 334, 12)}
       <line x1="118" y1="334" x2="140" y2="334" stroke="${C.ko}" stroke-width="2" marker-end="url(#zl-shot)"/>
       ${cap(150, 372, 'el resto pasa aquí', C.ko)}`,
-  })}
+  }),
 
-  ${note(416, 'Un único total', 'Los impactos no bloqueados se suman y se asignan de una en una.')}
+  note('Un único total', 'Los impactos no bloqueados se suman y se asignan de una en una.'),
 
-  ${note(480, 'Orden de bajas', 'El Capitán cae al final de la escolta. Los impactos sobrantes no pasan al Héroe.')}`,
+  note('Orden de bajas', 'El Capitán es el último de la escuadra en recibir impactos.'),
+  ],
 )
 /* ── Fase de despliegue ─────────────────────────────────────────────────────
    "Al comienzo de cada turno... una sola unidad por cada puesto de mando que
    controle"; cada escuadra puede recibir un refuerzo de su tipo; "Las unidades
    desplegadas pueden activarse ese mismo turno".                              */
-const deploymentPhase = figure(
+const deploymentPhase = diagram(
   'Despliegue y refuerzos',
   'Unidades nuevas por puestos de mando y un refuerzo por escuadra',
-  520,
-  `
-  ${head('Fase de despliegue', 'Al comienzo de cada turno entran unidades desde la Reserva.')}
-
-  ${row(76, 140, {
+  ['Fase de despliegue', 'Al comienzo de cada turno entran unidades desde la Reserva.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Por puestos de mando',
     lines: [
       { t: 'Una unidad por cada puesto que controles,' },
@@ -687,9 +831,9 @@ const deploymentPhase = figure(
       ${base(x, 130, C.ally, 14)}
       <line x1="${x}" y1="149" x2="${x}" y2="160" stroke="${C.ok}" stroke-width="1.8" marker-start="url(#zl-shot)"/>`).join('')}
       ${cap(160, 208, '3 puestos → 3 unidades', C.soft)}`,
-  })}
+  }),
 
-  ${row(228, 140, {
+  row({
     tone: 'plain', ok: null, title: 'Refuerzos de escuadra',
     lines: [
       { t: 'Una miniatura de su tipo por escuadra.' },
@@ -700,23 +844,22 @@ const deploymentPhase = figure(
       ${base(230, 300, C.ally, 14)}
       <line x1="200" y1="300" x2="216" y2="300" stroke="${C.ok}" stroke-width="1.8" marker-end="url(#zl-shot)"/>
       ${cap(230, 338, 'se suma', C.ok)}`,
-  })}
+  }),
 
-  ${note(392, 'Actúan ese mismo turno', 'Las unidades que entran ahora pueden activarse en este turno.')}
+  note('Actúan ese mismo turno', 'Las unidades que entran ahora pueden activarse en este turno.'),
 
-  ${note(456, 'Tiene que caber', 'El refuerzo debe caber y mantener la coherencia de su escuadra.')}`,
+  note('Tiene que caber', 'El refuerzo debe caber y mantener la coherencia de su escuadra.'),
+  ],
 )
 
 /* ── Escuadras opcionales ────────────────────────────────────────────────
    El Capitán es una miniatura elegida dentro de una escuadra del mismo tipo. */
-const captainSquad = figure(
+const captainSquad = diagram(
   'Cómo se forma una escuadra',
   'Miniaturas de un mismo tipo, con uno de sus integrantes elegido como Capitán',
-  548,
-  `
-  ${head('Escuadras opcionales', 'Los jugadores acuerdan este modo antes de la partida.')}
-
-  ${row(76, 150, {
+  ['Escuadras opcionales', 'Los jugadores acuerdan este modo antes de la partida.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Un mismo tipo de unidad',
     lines: [
       { t: 'Hasta el número de la columna Escuadra.' },
@@ -725,9 +868,9 @@ const captainSquad = figure(
     draw: `${captainBase(80, 150, 14)}${cap(80, 192, 'Capitán', C.ally)}
       ${[136, 170, 204, 238].map((x) => base(x, 150, C.ally, 14)).join('')}
       ${cap(187, 192, 'mismo tipo', C.ally)}`,
-  })}
+  }),
 
-  ${row(238, 130, {
+  row({
     tone: 'plain', ok: null, title: 'Elige una miniatura de referencia',
     lines: [
       { t: 'Mismo perfil, rol y habilidades.' },
@@ -737,151 +880,59 @@ const captainSquad = figure(
       ${[144, 178, 212].map((x) => base(x, 306, C.ally, 14)).join('')}
       <line x1="80" y1="340" x2="232" y2="340" stroke="${C.dim}" stroke-width="1.4" stroke-dasharray="4 4"/>
       ${cap(156, 360, 'una sola unidad', C.soft)}`,
-  })}
+  }),
 
-  ${row(380, 104, {
+  row({
     tone: 'plain', ok: null, title: 'Si queda una miniatura',
     lines: [
       { t: 'Sigue siendo una escuadra y puede' },
       { t: 'recibir un refuerzo del mismo tipo.' },
     ],
-  })}
+  }),
 
-  ${note(496, 'Desplegar juntas', 'Toda la escuadra puede salir de un puesto como una sola unidad.')}`,
+  note('Desplegar juntas', 'Toda la escuadra puede salir de un puesto como una sola unidad.'),
+  ],
 )
 
-/* ── Héroes en escuadras ──────────────────────────────────────────────────
-   Un Héroe comparte rol con una escolta de un único tipo. El conjunto usa su
-   Movimiento y una sola activación. La escolta ataca primero. Al caer toda la
-   escolta, los impactos sobrantes se pierden; el Héroe recibe ataques posteriores. */
-const heroSquadMarker = (x, y, label, color) => `<g transform="translate(${x},${y})">
-  <circle r="17" fill="#1b1d25" stroke="${color}" stroke-width="2.5"/>
-  <text class="zl-mini" x="0" y="5" text-anchor="middle" fill="${color}">${label}</text>
-</g>`
-
-const heroSquad = figure(
-  'Cómo funciona un Héroe con escolta',
-  'Héroe y escolta del mismo rol: movimiento común, ataques separados y protección del Héroe',
-  864,
-  `
-  ${head('Héroe con escolta', 'Una sola unidad: comparten movimiento y activación.')}
-
-  ${row(76, 142, {
-    title: 'Mismo rol y un único tipo de escolta',
-    lines: [
-      { t: 'Héroe y acompañantes comparten rol.' },
-      { t: 'La escolta es de un solo tipo de unidad' },
-      { t: 'cuyo perfil permita formar escuadras.' },
-    ],
-    draw: `${heroSquadMarker(70, 150, 'H', C.act)}
-      ${heroSquadMarker(160, 150, 'C', C.ally)}${base(232, 150, C.ally)}
-      <line x1="88" y1="150" x2="142" y2="150" stroke="${C.soft}" stroke-width="1.4" stroke-dasharray="3 4"/>
-      <line x1="178" y1="150" x2="214" y2="150" stroke="${C.ally}" stroke-width="1.4" stroke-dasharray="3 4"/>
-      ${cap(70, 190, 'Héroe', C.act)}
-      ${cap(160, 190, 'Capitán', C.ally)}${cap(232, 190, 'Escolta', C.ally)}`,
-  })}
-
-  ${row(230, 150, {
-    title: 'El Movimiento lo marca el Héroe',
-    lines: [
-      { t: 'Todos usan el Movimiento del Héroe.' },
-      { t: 'Se mueven desde el Capitán' },
-      { t: 'y mantienen la coherencia.' },
-    ],
-    draw: `${ghost(62, 314)}${ghost(102, 314)}${ghost(142, 314)}
-      ${heroSquadMarker(214, 314, 'H', C.act)}
-      ${heroSquadMarker(254, 314, 'C', C.ally)}${base(294, 314, C.ally)}
-      ${dim(62, 355, 214, 355, 'Movimiento del Héroe', -10)}`,
-  })}
-
-  ${row(392, 198, {
-    title: 'Dos ataques, el mismo objetivo',
-    lines: [
-      { t: 'La escolta resuelve primero su ataque.' },
-      { t: 'Después ataca el Héroe.' },
-      { t: 'Cada uno usa su perfil y sus dados.' },
-      { t: 'Ambos atacan al mismo objetivo.' },
-    ],
-    draw: `${step(34, 470, '1')}
-      ${heroSquadMarker(82, 470, 'C', C.ally)}${base(124, 470, C.ally)}
-      <path d="M146 470 L290 499" fill="none" stroke="${C.ally}" stroke-width="2" marker-end="url(#zl-shot)"/>
-      ${cap(104, 503, 'Escolta', C.ally)}
-      ${step(34, 544, '2')}${heroSquadMarker(104, 544, 'H', C.act)}
-      <path d="M126 544 L290 515" fill="none" stroke="${C.act}" stroke-width="2" marker-end="url(#zl-shot)"/>
-      ${cap(104, 577, 'Héroe', C.act)}
-      ${base(310, 507, C.enemy)}${cap(310, 543, 'Objetivo', C.enemy)}`,
-  })}
-
-  ${row(602, 186, {
-    title: 'Los impactos sobrantes no pasan al Héroe',
-    lines: [
-      { t: 'Primero se elimina a toda la escolta.' },
-      { t: 'Los impactos sobrantes se pierden.' },
-      { t: 'El Héroe recibe ataques posteriores' },
-      { t: 'y utiliza su propia Defensa.' },
-    ],
-    draw: `${base(62, 680, C.ally)}${heroSquadMarker(170, 680, 'C', C.ally)}
-      ${heroSquadMarker(280, 680, 'H', C.act)}
-      <line x1="86" y1="680" x2="146" y2="680" stroke="${C.soft}" stroke-width="1.8" marker-end="url(#zl-shot)"/>
-      ${cross(62, 680, 12)}${cross(170, 680, 12)}
-      <line x1="224" y1="654" x2="224" y2="738" stroke="${C.soft}" stroke-width="1.5" stroke-dasharray="4 4"/>
-      ${cap(280, 752, 'otro ataque', C.act)}
-      ${cap(62, 719, 'Escolta', C.ally)}${cap(170, 719, 'Capitán', C.ally)}
-      ${cap(280, 719, 'Héroe', C.act)}`,
-  })}
-
-  ${note(800, 'Activación compartida', 'Si una habilidad del Héroe ocupa toda la activación, la consume para toda la escuadra.')}`,
-)
-
-
-const die = (x, y, n, tone) => {
-  const col = tone === 'ok' ? C.ok : tone === 'ko' ? C.ko : C.act
-  const fill = tone === 'ok' ? 'rgba(127,191,106,.12)' : tone === 'ko' ? 'rgba(201,88,79,.12)' : 'rgba(214,190,132,.16)'
-  return `<rect x="${x}" y="${y}" width="38" height="38" rx="8" fill="${fill}" stroke="${col}" stroke-width="1.6"/>
-    <text class="zl-lab" x="${x + 19}" y="${y + 25}" text-anchor="middle" fill="${col}">${n}</text>`
-}
 
 /* ── Ráfaga ─────────────────────────────────────────────────────────────────
    "Cada impacto con un 6 añade 1 dado de ataque más, que se tira en ese momento.
    Si vuelve a salir un 6, se sigue añadiendo."                                 */
-const burst = figure(
+const burst = diagram(
   'Cómo funciona un arma con Ráfaga',
   'Cada 6 que impacta añade un dado de ataque, y la cadena sigue mientras salgan seises',
-  432,
-  `
-  ${head('Ráfaga', 'Cada 6 que impacta trae un dado de ataque más.')}
-
-  ${row(76, 134, {
+  ['Ráfaga', 'Cada 6 que impacta trae un dado de ataque más.'],
+  [
+  row({
     num: '1', title: 'Busca los 6',
     lines: [{ t: 'Cada impacto con un 6 añade 1 dado' }, { t: 'de ataque más. Precisión 4+ en el ejemplo.' }],
     draw: `${die(40, 126, 2, 'ko')}${die(86, 126, 5, 'ok')}${die(132, 126, 6, 'six')}
       <line x1="176" y1="145" x2="214" y2="145" stroke="${C.act}" stroke-width="2" marker-end="url(#zl-shot)"/>
       ${cap(255, 150, '+1 dado', C.act)}`,
-  })}
+  }),
 
-  ${row(224, 134, {
+  row({
     num: '2', title: 'Tíralo ya',
     lines: [{ t: 'Se tira en ese momento. Si vuelve a' }, { t: 'salir un 6, se sigue añadiendo.' }],
     draw: `${die(40, 274, 6, 'six')}
       <line x1="84" y1="293" x2="114" y2="293" stroke="${C.act}" stroke-width="2" marker-end="url(#zl-shot)"/>
       ${die(120, 274, 4, 'ok')}
       ${cap(80, 338, 'otro 6: otro dado', C.act)}`,
-  })}
+  }),
 
-  ${note(372, 'Disparo y cuerpo a cuerpo', 'Ráfaga sirve en los dos tipos de arma.')}`,
+  note('Disparo y cuerpo a cuerpo', 'Ráfaga sirve en los dos tipos de arma.'),
+  ],
 )
 
 /* ── Implacable ─────────────────────────────────────────────────────────────
    "Puede volver a tirar una vez los dados que no hayan impactado": los que no
    superan la Precisión del arma, a distancia o cuerpo a cuerpo.               */
-const relentless = figure(
+const relentless = diagram(
   'Cómo funciona un arma Implacable',
   'Los dados que no impactan se vuelven a tirar una vez',
-  420,
-  `
-  ${head('Implacable', 'Los fallos tienen una segunda oportunidad.')}
-
-  ${row(76, 134, {
+  ['Implacable', 'Los fallos tienen una segunda oportunidad.'],
+  [
+  row({
     num: '1', title: 'Tira y aparta los fallos',
     lines: [{ t: 'Los que no impactan se recogen; los que' }, { t: 'impactan se quedan como están.' }],
     draw: `${[[1, false], [4, true], [2, false], [6, true], [5, true]].map(([n, ok], i) => `
@@ -890,9 +941,9 @@ const relentless = figure(
             stroke="${ok ? C.ok : C.ko}" stroke-width="1.6"/>
       <text class="zl-lab" x="${59 + i * 46}" y="143" text-anchor="middle" fill="${ok ? C.ok : C.ko}">${n}</text>`).join('')}
       ${cap(105, 182, 'estos dos fallan', C.ko)}`,
-  })}
+  }),
 
-  ${row(224, 134, {
+  row({
     num: '2', title: 'Vuélvelos a tirar',
     lines: [{ t: 'Solo una vez. Lo que salga ahora es' }, { t: 'definitivo, impacte o no.' }],
     draw: `${[[3, true], [1, false]].map(([n, ok], i) => `
@@ -901,31 +952,30 @@ const relentless = figure(
             stroke="${ok ? C.ok : C.ko}" stroke-width="1.6"/>
       <text class="zl-lab" x="${59 + i * 46}" y="291" text-anchor="middle" fill="${ok ? C.ok : C.ko}">${n}</text>`).join('')}
       ${cap(85, 330, 'uno se salva', C.ok)}`,
-  })}
+  }),
 
-  ${note(372, 'Disparo y cuerpo a cuerpo', 'Vale en los dos: se repiten los dados que no superan la Precisión.')}`,
+  note('Disparo y cuerpo a cuerpo', 'Vale en los dos: se repiten los dados que no superan la Precisión.'),
+  ],
 )
 
 /* ── Pesada ─────────────────────────────────────────────────────────────────
    "Si la unidad no se ha movido en esta activación, el ataque gana +1 dado de
    ataque."; "solo puede ir en armas a distancia".                             */
-const heavy = figure(
+const heavy = diagram(
   'Cómo funciona un arma Pesada',
   'Disparar sin moverse da un dado más; tras moverse se dispara con los dados normales',
-  424,
-  `
-  ${head('Pesada', 'Si dispara sin haberse movido, el ataque gana un dado.')}
-
-  ${row(76, 132, {
+  ['Pesada', 'Si dispara sin haberse movido, el ataque gana un dado.'],
+  [
+  row({
     tone: 'ok', ok: true, title: 'Sin moverse',
     lines: [{ t: 'No se ha movido en esta activación:' }, { t: 'el ataque gana +1 dado.', cls: 'zl-lab', fill: C.ok }],
     draw: `${base(66, 158, C.act)}${cap(66, 192, 'quieta', C.act)}
       <line x1="85" y1="158" x2="282" y2="158" stroke="${C.ink}" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#zl-shot)"/>
       ${cap(184, 146, '+1 dado', C.ok)}
       ${base(302, 158, C.enemy)}${cap(302, 192, 'Objetivo', C.enemy)}`,
-  })}
+  }),
 
-  ${row(220, 132, {
+  row({
     tone: 'plain', ok: null, title: 'Tras moverse',
     lines: [{ t: 'Si avanza y después dispara, usa sus' }, { t: 'dados de Ataques normales.' }],
     draw: `${ghost(56, 302)}
@@ -933,9 +983,10 @@ const heavy = figure(
       ${base(144, 302, C.act)}${cap(144, 336, 'se ha movido', C.soft)}
       <line x1="163" y1="302" x2="282" y2="302" stroke="${C.ink}" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#zl-shot)"/>
       ${base(302, 302, C.enemy)}`,
-  })}
+  }),
 
-  ${note(364, 'Solo a distancia', 'Pesada solo puede ir en armas a distancia.')}`,
+  note('Solo a distancia', 'Pesada solo puede ir en armas a distancia.'),
+  ],
 )
 
 /* ── Trepar ─────────────────────────────────────────────────────────────────
@@ -944,14 +995,12 @@ const heavy = figure(
    movimiento"; "Algunas unidades pueden trepar en diagonal: miden directamente
    desde donde están hasta el punto al que suben... como Brinco"; "Las unidades
    de rol Pesado y Fuego pesado no pueden trepar".                             */
-const climbing = figure(
+const climbing = diagram(
   'Trepar, trepar en diagonal y bajar',
   'Vista de perfil de dos unidades subiendo al mismo edificio y de otra bajando',
-  510,
-  `
-  ${head('Terreno y obstáculos · vista de perfil', 'El movimiento se gasta en horizontal y también en vertical.')}
-
-  ${row(76, 200, {
+  ['Terreno y obstáculos · vista de perfil', 'El movimiento se gasta en horizontal y también en vertical.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Dos formas de subir',
     lines: [
       { t: 'Normal: hasta la base y luego en vertical.', fill: C.act },
@@ -970,9 +1019,9 @@ const climbing = figure(
       ${pawn(244, 160, C.ally)}
       ${cap(50, 270, 'normal', C.act)}
       ${cap(340, 270, 'en diagonal', C.ally)}`,
-  })}
+  }),
 
-  ${row(288, 150, {
+  row({
     tone: 'plain', ok: null, title: 'Bajar',
     lines: [{ t: 'Bajar también consume movimiento,' }, { t: 'igual que subir.' }],
     draw: `${ground(30, 380, 420)}
@@ -983,44 +1032,10 @@ const climbing = figure(
       <line x1="154" y1="412" x2="236" y2="412" stroke="${C.act}" stroke-width="2" marker-end="url(#zl-shot)"/>
       ${cap(178, 380, 'baja', C.act)}
       ${pawn(256, 420, C.act)}`,
-  })}
+  }),
 
-  ${note(450, 'Pesado y Fuego pesado', 'Las unidades de rol Pesado y Fuego pesado no trepan: siempre a nivel de suelo.')}`,
-)
-
-/* ── Momento del equipamiento ───────────────────────────────────────────────
-   Los momentos y ejemplos siguen la tabla de equipamiento y el reglamento. */
-const equipmentTiming = figure(
-  'Cuándo se usa cada equipamiento',
-  'Los Momentos del equipamiento en el orden en que aparecen durante el turno',
-  616,
-  `
-  ${head('Momento del equipamiento', 'Cada carta indica en qué momento del turno se usa.')}
-
-  ${row(76, 96, {
-    num: '1', title: 'Fase de despliegue',
-    lines: [{ t: 'Al comienzo del turno, con los refuerzos.' }, { t: 'Ej.: Refuerzos, Vuelta a reserva.', fill: C.soft }],
-  })}
-
-  ${row(184, 96, {
-    num: '2', title: 'Ocupa la activación',
-    lines: [{ t: 'En lugar de Avanzar, Correr o Cargar.' }, { t: 'No hace nada más. Ej.: Botiquín.', fill: C.soft }],
-  })}
-
-  ${row(292, 96, {
-    num: '3', title: 'Al disparar · Al cargar',
-    lines: [{ t: 'Se añade al ataque al hacerlo.' }, { t: 'Ej.: Cargador extra, Pica.', fill: C.soft }],
-  })}
-
-  ${row(400, 96, {
-    num: '4', title: 'Al atacar',
-    lines: [{ t: 'Vale a distancia y cuerpo a cuerpo.' }, { t: 'Ej.: Potenciador, Anti-Soldado.', fill: C.soft }],
-  })}
-
-  ${row(508, 96, {
-    num: '5', title: 'Al recibir un ataque',
-    lines: [{ t: 'Cuando te atacan, aunque sea la fase' }, { t: 'del rival. Ej.: Contraataque.' }],
-  })}`,
+  note('Pesado y Fuego pesado', 'Las unidades de rol Pesado y Fuego pesado no trepan: siempre a nivel de suelo.'),
+  ],
 )
 
 /* ── Atacar con una escuadra ────────────────────────────────────────────────
@@ -1028,14 +1043,12 @@ const equipmentTiming = figure(
    contra el mismo objetivo. A distancia, solo aportan dados los integrantes que
    tengan línea de visión y alcance. Al cargar o continuar un combate, basta con
    que un integrante esté en contacto. Si sobreviven, permanecen en contacto.    */
-const squadAttack = figure(
+const squadAttack = diagram(
   'Cómo ataca una escuadra',
-  'Los acompañantes atacan juntos; el Héroe ataca después al mismo objetivo',
-  578,
-  `
-  ${head('Atacar con una escuadra', 'Los acompañantes atacan juntos; el Héroe resuelve su ataque después.')}
-
-  ${row(76, 150, {
+  'Todos los integrantes de la escuadra suman sus dados contra el mismo objetivo',
+  ['Atacar con una escuadra', 'Todos sus integrantes suman sus dados en un solo ataque.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Combatir con la escuadra',
     lines: [
       { t: 'Basta con que un integrante esté en' },
@@ -1045,22 +1058,23 @@ const squadAttack = figure(
       ${base(180, 158, C.ally)}
       ${base(214, 158, C.enemy)}
       ${cap(140, 214, 'toda la escuadra ataca', C.ally)}`,
-  })}
+  }),
 
-  ${row(238, 136, {
-    tone: 'plain', ok: null, title: 'Ataque de los acompañantes',
-    lines: [{ t: 'Los del mismo tipo suman sus dados' }, { t: 'contra el mismo objetivo.' }],
+  row({
+    tone: 'plain', ok: null, title: 'Un solo ataque',
+    lines: [{ t: 'Todos los integrantes suman sus dados' }, { t: 'contra el mismo objetivo.' }],
     draw: `${base(80, 296, C.ally, 14)}${base(80, 340, C.ally, 14)}${captainBase(114, 318, 14)}
       <line x1="132" y1="318" x2="228" y2="318" stroke="${C.ally}" stroke-width="2.5" marker-end="url(#zl-shot)"/>
       ${base(250, 318, C.enemy)}
-      ${cap(97, 362, 'Capitán incluido', C.ally)}`,
-  })}
+      ${cap(97, 374, 'Capitán incluido', C.ally)}`,
+  }),
 
-  ${note(386, 'A distancia', 'Solo aportan dados los integrantes con línea de visión y alcance.')}
+  note('A distancia', 'Solo aportan dados los integrantes con línea de visión y alcance.'),
 
-  ${note(450, 'En contacto', 'La escuadra permanece en combate: no dispara ni recibe disparos.')}
+  note('En contacto', 'La escuadra permanece en combate: no dispara ni recibe disparos.'),
 
-  ${note(514, 'Pesada y Disparo certero', 'Cada habilidad añade su dado al ataque conjunto, una sola vez.')}`,
+  note('Pesada y Disparo certero', 'Cada habilidad añade su dado al ataque conjunto, una sola vez.'),
+  ],
 )
 
 /* ── Mover una escuadra ─────────────────────────────────────────────────────
@@ -1068,14 +1082,12 @@ const squadAttack = figure(
    se coloca a su alrededor, en coherencia. Ninguna miniatura puede quedar más
    lejos de lo que le permitiría el Movimiento común"; "Al Correr o Cargar, se
    tira un solo dado para toda la escuadra."                                   */
-const squadMovement = figure(
+const squadMovement = diagram(
   'Cómo se mueve una escuadra',
   'Primero el Capitán y después el resto de miniaturas a su alrededor',
-  530,
-  `
-  ${head('Mover una escuadra', 'La escuadra se mueve desde el Capitán, no miniatura a miniatura.')}
-
-  ${row(76, 150, {
+  ['Mover una escuadra', 'La escuadra se mueve desde el Capitán, no miniatura a miniatura.'],
+  [
+  row({
     num: '1', title: 'Mueve el Capitán',
     lines: [
       { t: 'Llévalo hasta su posición final con el' },
@@ -1086,9 +1098,9 @@ const squadMovement = figure(
       <line x1="98" y1="180" x2="250" y2="180" stroke="${C.ally}" stroke-width="2" marker-end="url(#zl-shot)"/>
       ${captainBase(268, 156, 14)}
       ${cap(268, 204, 'posición final', C.ally)}`,
-  })}
+  }),
 
-  ${row(238, 150, {
+  row({
     num: '2', title: 'Coloca el resto alrededor',
     lines: [
       { t: 'Respetando la coherencia, y sin que nadie' },
@@ -1097,26 +1109,23 @@ const squadMovement = figure(
     draw: `${captainBase(170, 318, 14)}
       ${[[214, 296], [214, 340], [248, 318]].map(([x, y]) => base(x, y, C.ally, 14)).join('')}
       <circle cx="170" cy="318" r="62" fill="none" stroke="${C.dim}" stroke-width="1.2" stroke-dasharray="5 4"/>
-      ${cap(170, 366, 'en coherencia', C.soft)}`,
-  })}
+      ${cap(170, 398, 'en coherencia', C.soft)}`,
+  }),
 
-  ${note(402, 'Correr o Cargar', 'Se tira un solo 1D6 para toda la escuadra.')}
-
-  ${note(466, 'Con Héroe', 'Toda la escuadra utiliza el Movimiento del Héroe.')}`,
+  note('Correr o Cargar', 'Se tira un solo 1D6 para toda la escuadra.'),
+  ],
 )
 
 /* ── Modificadores ──────────────────────────────────────────────────────────
    "Mejorar en 1 significa que te basta un número menos (de 4+ a 3+), y empeorar
    en 1, que necesitas uno más (de 4+ a 5+)"; "Ningún valor puede quedar mejor
    que 2+ ni peor que 6+".                                                     */
-const modifiers = figure(
+const modifiers = diagram(
   'Cómo funcionan los modificadores',
   'Escala de 3+, 4+ y 5+ y qué significa mejorar o empeorar un valor',
-  428,
-  `
-  ${head('Modificadores', 'Mejorar en 1 baja el número que necesitas; empeorar en 1 lo sube.')}
-
-  ${row(76, 120, {
+  ['Modificadores', 'Mejorar en 1 baja el número que necesitas; empeorar en 1 lo sube.'],
+  [
+  row({
     tone: 'plain', ok: null, title: 'Qué significa 4+',
     lines: [{ t: 'El resultado mínimo que necesitas en 1D6.' }, { t: 'Con 4+ aciertas con 4, 5 y 6.' }],
     draw: `${[1, 2, 3].map((n, i) => `
@@ -1126,9 +1135,9 @@ const modifiers = figure(
       <rect x="${188 + i * 40}" y="140" width="32" height="32" rx="7" fill="#1d2a19" stroke="${C.ok}"/>
       <text class="zl-val" x="${204 + i * 40}" y="162" text-anchor="middle" fill="${C.ok}">${n}</text>`).join('')}
       ${cap(160, 194, '4+ · tres de cada seis', C.soft)}`,
-  })}
+  }),
 
-  ${row(208, 128, {
+  row({
     tone: 'plain', ok: null, title: 'Mejorar y empeorar',
     lines: [{ t: 'Cobertura: mejora en 1 la Defensa.' }, { t: 'Perforante: la empeora en 1.' }],
     draw: `${chip(56, 254, 74, '3+', C.ok)}
@@ -1138,9 +1147,10 @@ const modifiers = figure(
       ${chip(300, 254, 74, '5+', C.ko)}
       <text class="zl-dim" x="93" y="312" text-anchor="middle" fill="${C.ok}">mejora 1</text>
       <text class="zl-dim" x="337" y="312" text-anchor="middle" fill="${C.ko}">empeora 1</text>`,
-  })}
+  }),
 
-  ${note(348, 'Límites', 'Nada mejor que 2+ ni peor que 6+: un 1 siempre falla y un 6 siempre funciona.')}`,
+  note('Límites', 'Nada mejor que 2+ ni peor que 6+: un 1 siempre falla y un 6 siempre funciona.'),
+  ],
 )
 export const RULES_DIAGRAMS = {
   measurementDiagram: measurement,
@@ -1149,12 +1159,10 @@ export const RULES_DIAGRAMS = {
   relentlessDiagram: relentless,
   heavyDiagram: heavy,
   captainSquadDiagram: captainSquad,
-  heroSquadDiagram: heroSquad,
   squadCoherenceDiagram: squadCoherence,
   squadMovementDiagram: squadMovement,
   squadAttackDiagram: squadAttack,
   squadDamageDiagram: squadDamage,
-  equipmentTimingDiagram: equipmentTiming,
   commandPostDiagram: commandPost,
   turnStructureDiagram: turnStructure,
   deploymentPhaseDiagram: deploymentPhase,

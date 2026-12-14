@@ -6,11 +6,10 @@ const ArmyDraftContext = createContext(null)
 // al mismo ejército. Las imágenes no se serializan en almacenamiento limitado.
 export function ArmyDraftProvider({ children }) {
   const [armySelections, setArmySelections] = useState([])
-  const [selectedItems, setSelectedItems] = useState({})
   const [activeGeneratorSection, setActiveGeneratorSection] = useState('templates')
   const selectionCounterRef = useRef(0)
   return (
-    <ArmyDraftContext.Provider value={{ armySelections, setArmySelections, selectedItems, setSelectedItems, activeGeneratorSection, setActiveGeneratorSection, selectionCounterRef }}>
+    <ArmyDraftContext.Provider value={{ armySelections, setArmySelections, activeGeneratorSection, setActiveGeneratorSection, selectionCounterRef }}>
       {children}
     </ArmyDraftContext.Provider>
   )

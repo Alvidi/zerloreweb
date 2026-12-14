@@ -42,9 +42,10 @@
 
 .landing-flag {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: calc(590 / 1672 * 100%);
+  top: calc(462 / 941 * 100%);
+  width: calc(130 / 1672 * 100%);
+  height: calc(83 / 941 * 100%);
 }
 
 .landing-sun-glow,

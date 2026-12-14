@@ -14,16 +14,16 @@ const UNIT_SPECIALTIES = [
     es: { name: 'Atrincherado', description: 'Mientras esta unidad esté en cobertura, mejora en 1 la Precisión de sus ataques a distancia.' },
   },
   {
-    es: { name: 'Empujón', description: 'Después de resolver todos los ataques cuerpo a cuerpo de la unidad, incluido el del Héroe que la acompañe, si el objetivo sobrevive, puedes empujarlo 3" en línea recta alejándolo de los Infantes. Si no puede recorrer las 3", se desplaza hasta donde permita el espacio; si no puede desplazarse, permanece donde está. Si el objetivo es una escuadra, se desplaza toda ella manteniendo la coherencia.' },
+    es: { name: 'Empujón', description: 'Después de resolver todos los ataques cuerpo a cuerpo de la unidad, si el objetivo sobrevive, puedes empujarlo 3" en línea recta alejándolo de los Infantes. Si no puede recorrer las 3", se desplaza hasta donde permita el espacio; si no puede desplazarse, permanece donde está. Si el objetivo es una escuadra, se desplaza toda ella manteniendo la coherencia.' },
   },
   {
-    es: { name: 'Contra-disparo', description: 'Una vez por turno, cuando la primera unidad enemiga le dispara y esta unidad sobrevive, puede dispararle de vuelta si la tiene a su alcance y en línea de visión. Este disparo no gana el dado extra de Pesada.' },
+    es: { name: 'Contra-disparo', description: 'Una vez por turno, cuando una unidad enemiga le dispara y esta unidad sobrevive, puede dispararle de vuelta si la tiene a su alcance y en línea de visión. Este disparo no gana el dado extra de Pesada.' },
   },
   {
-    es: { name: 'Cadena', description: 'Ocupa toda la activación. Una unidad enemiga a 6" o menos es arrastrada hasta el contacto y recibe su ataque cuerpo a cuerpo. Si ambas unidades sobreviven, permanecen en contacto.' },
+    es: { name: 'Cadena', description: 'Ocupa toda la activación. Una unidad enemiga a 6" o menos y en línea de visión, que no sea de rol Pesado ni Fuego pesado, es arrastrada hasta el contacto y recibe su ataque cuerpo a cuerpo. Si ambas unidades sobreviven, permanecen en contacto.' },
   },
   {
-    es: { name: 'Avanzadilla', description: 'Puede desplegarse a 9" de un puesto de mando aliado.' },
+    es: { name: 'Avanzadilla', description: 'Puede desplegarse a 9" o menos de un puesto de mando aliado.' },
   },
   {
     es: { name: 'Brinco', description: 'Esta unidad puede ascender en diagonal al moverse, sin necesidad de tocar la base del obstáculo. No puede terminar su movimiento sobre otras miniaturas ni en lugares donde no pueda sostenerse.' },
@@ -32,7 +32,7 @@ const UNIT_SPECIALTIES = [
     es: { name: 'Furia creciente', description: 'Gana 1 dado de ataque por cada Vida que haya perdido, con un máximo de +3.' },
   },
   {
-    es: { name: 'Transporte', description: 'Durante la fase de despliegue, una unidad aliada puede desplegarse desde la Reserva en contacto con este vehículo, igual que si fuera un puesto de mando. Solo una unidad en la partida, y nunca unidades de rol Pesado ni Fuego pesado.' },
+    es: { name: 'Transporte', description: 'Lleva una unidad dentro. Una sola vez en la partida, durante una fase de despliegue, una unidad aliada de tu Reserva puede desplegarse en contacto con este vehículo, como si fuera un puesto de mando. No puede ser de rol Pesado ni Fuego pesado.' },
   },
   {
     es: { name: 'Arma secundaria', description: 'Puede disparar dos veces en su activación, a la misma o a distinta unidad. El segundo disparo usa 1D3 ataques en lugar de 1D6.' },
@@ -47,10 +47,10 @@ const UNIT_SPECIALTIES = [
     es: { name: 'Fuego de apoyo', description: 'Una vez por turno, cuando otra unidad aliada situada a 6" o menos dispare durante su activación, esta unidad puede abrir fuego contra el mismo objetivo, siempre que esté a su alcance y en línea de visión. Puede hacerlo aunque ya se haya activado.' },
   },
   {
-    es: { name: 'Curación', description: 'Ocupa toda la activación. Una unidad aliada a 3" o menos recupera 1D6 Vidas. No puede curarse a sí misma.' },
+    es: { name: 'Curación', description: 'Ocupa toda la activación. Una unidad aliada a 3" o menos recupera 1D3 Vidas. No puede curarse a sí misma.' },
   },
   {
-    es: { name: 'Telequinesis', description: 'Ocupa toda la activación y mueve una unidad enemiga a 12" o menos hasta 3". No puede dejarla a menos de 1" de otra unidad.' },
+    es: { name: 'Telequinesis', description: 'Ocupa toda la activación y mueve hasta 3" a una unidad enemiga a 12" o menos que no sea de rol Pesado ni Fuego pesado. No puede dejarla a menos de 1" de otra unidad.' },
   },
 ]
 

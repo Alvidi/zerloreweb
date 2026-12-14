@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import homeEsMd from '../data/spanish/home.md?raw'
 import { parseHomeContent } from '../utils/homeContent.js'
 import heroImage from '../images/webimagen/home-worlds.webp'
+import heroImageLarge from '../images/webimagen/home-worlds-2x.webp'
+import flagBackground from '../images/webimagen/home-flag-bg.webp'
+import flagCloth from '../images/webimagen/home-flag-cloth.webp'
 import './Home.css'
 
 const content = parseHomeContent(homeEsMd)
@@ -12,42 +15,92 @@ function Arrow() {
   return <span aria-hidden="true">↗</span>
 }
 
-function WavingFlag({ paused }) {
-  const svgRef = useRef(null)
-  const id = useId().replace(/:/g, '')
+// Zona de la bandera dentro de la ilustración (1672 × 941) y de la tela dentro de esa zona.
+const FLAG = { x: 590, y: 462, w: 130, h: 83, px: 2 }
+const CLOTH = { from: 50, to: 216 }
 
-  // SVG cloth deformation shares the scene's pause and reduced-motion settings.
+/**
+ * La tela se redibuja columna a columna con una onda que nace en el mástil:
+ * allí no se mueve y hacia la punta ondea cada vez más. Debajo va el mismo
+ * trozo de cielo sin bandera, así la tela original no asoma al moverse.
+ */
+function WavingFlag({ paused }) {
+  const canvasRef = useRef(null)
+
   useEffect(() => {
-    const svg = svgRef.current
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    const cloth = document.createElement('canvas')
+    cloth.width = canvas.width
+    cloth.height = canvas.height
+    const clothCtx = cloth.getContext('2d')
+    const background = new Image()
+    const sprite = new Image()
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const syncMotion = () => {
-      if (paused || preference.matches) svg.pauseAnimations()
-      else svg.unpauseAnimations()
+    const span = CLOTH.to - CLOTH.from
+    let frame = 0
+    let last = 0
+    let time = 0
+    let disposed = false
+
+    const draw = (still) => {
+      const { width, height } = canvas
+      const gust = still ? 0 : 3.4 + 1.3 * Math.sin(time * 0.45)
+      clothCtx.clearRect(0, 0, width, height)
+      clothCtx.globalCompositeOperation = 'source-over'
+      clothCtx.drawImage(sprite, 0, 0, CLOTH.from, height, 0, 0, CLOTH.from, height)
+      for (let x = CLOTH.from; x < width; x += 1) {
+        const u = Math.min(1, (x - CLOTH.from) / span)
+        const phase = u * 7.2 - time * 3.1
+        const lift = gust * u ** 0.85 * (Math.sin(phase) + 0.35 * Math.sin(phase * 1.9 + 1.3))
+        clothCtx.drawImage(sprite, x, 0, 1, height, x, lift, 1, height)
+      }
+      // Los pliegues: la cara que sube queda en sombra y la que baja recibe luz.
+      clothCtx.globalCompositeOperation = 'source-atop'
+      for (let x = CLOTH.from; x < width; x += 2) {
+        const u = Math.min(1, (x - CLOTH.from) / span)
+        const slope = Math.cos(u * 7.2 - time * 3.1) * u * (gust / 4.7)
+        clothCtx.fillStyle = slope > 0 ? `rgba(20,10,10,${(slope * 0.22).toFixed(3)})` : `rgba(255,214,170,${(-slope * 0.16).toFixed(3)})`
+        clothCtx.fillRect(x, 0, 2, height)
+      }
+      ctx.clearRect(0, 0, width, height)
+      ctx.drawImage(background, 0, 0, width, height)
+      ctx.drawImage(cloth, 0, 0)
     }
-    syncMotion()
-    preference.addEventListener('change', syncMotion)
-    return () => preference.removeEventListener('change', syncMotion)
+
+    const tick = (now) => {
+      if (disposed) return
+      frame = requestAnimationFrame(tick)
+      // 30 imágenes por segundo bastan para una tela al fondo.
+      if (now - last < 32) return
+      time += Math.min(0.1, (now - last) / 1000)
+      last = now
+      draw(false)
+    }
+
+    const sync = () => {
+      cancelAnimationFrame(frame)
+      if (disposed || !background.complete || !sprite.complete || !sprite.naturalWidth || !background.naturalWidth) return
+      if (paused || preference.matches) draw(true)
+      else {
+        last = performance.now()
+        frame = requestAnimationFrame(tick)
+      }
+    }
+
+    background.onload = sync
+    sprite.onload = sync
+    background.src = flagBackground
+    sprite.src = flagCloth
+    preference.addEventListener('change', sync)
+    return () => {
+      disposed = true
+      cancelAnimationFrame(frame)
+      preference.removeEventListener('change', sync)
+    }
   }, [paused])
 
-  return (
-    <svg ref={svgRef} className="landing-flag" viewBox="0 0 1672 941" aria-hidden="true" focusable="false">
-      <defs>
-        <filter id={`${id}-wind`} filterUnits="userSpaceOnUse" x="605" y="470" width="110" height="80">
-          <feTurbulence type="fractalNoise" baseFrequency="0.025 0.035" numOctaves="1" seed="8" result="wind">
-            <animate attributeName="baseFrequency" values="0.025 0.035;0.018 0.065;0.025 0.035" dur="5.8s" repeatCount="indefinite" />
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" in2="wind" scale="6" xChannelSelector="R" yChannelSelector="G">
-            <animate attributeName="scale" values="3;9;5;10;3" dur="5.8s" repeatCount="indefinite" />
-          </feDisplacementMap>
-        </filter>
-        <filter id={`${id}-soft-edge`}><feGaussianBlur stdDeviation="1.4" /></filter>
-        <mask id={`${id}-cloth`} maskUnits="userSpaceOnUse" x="605" y="470" width="110" height="80">
-          <path d="M622 482 C648 490 673 499 700 500 L674 511 L680 535 C657 524 640 517 622 516Z" fill="white" filter={`url(#${id}-soft-edge)`} />
-        </mask>
-      </defs>
-      <image href={heroImage} width="1672" height="941" filter={`url(#${id}-wind)`} mask={`url(#${id}-cloth)`} />
-    </svg>
-  )
+  return <canvas ref={canvasRef} className="landing-flag" width={FLAG.w * FLAG.px} height={FLAG.h * FLAG.px} aria-hidden="true" />
 }
 
 function Home() {
@@ -58,7 +111,15 @@ function Home() {
       <header className="landing-hero" id="landing">
         <div className="landing-hero-art" aria-hidden="true">
           <div className="landing-scene">
-            <img src={heroImage} alt="" width="1672" height="941" fetchPriority="high" />
+            <img
+              src={heroImage}
+              srcSet={`${heroImage} 1672w, ${heroImageLarge} 3344w`}
+              sizes="(max-width: 720px) 180vw, 115vw"
+              alt=""
+              width="1672"
+              height="941"
+              fetchPriority="high"
+            />
             <WavingFlag paused={motionPaused} />
             <div className="landing-sun-rays" />
             <div className="landing-sun-glow" />
