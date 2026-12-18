@@ -230,7 +230,7 @@ Un puesto de mando puede ser cualquier cosa que los jugadores acuerden: un token
 
 ### Puesto de mando inicial
 
-Cada jugador tiene obligatoriamente **un puesto de mando propio** desde el que desplegar: la partida empieza con poco y va a más. El modo de juego indica si ese puesto tiene alguna regla especial.
+Sea cual sea la misión o el modo de juego, **cada jugador tiene siempre al menos un puesto de mando propio**, porque de ahí salen sus unidades. El modo de juego decide todo lo demás: cuántos puestos más hay, si se pueden conquistar o si empiezan ya repartidos.
 
 ### Control de un puesto
 
@@ -259,6 +259,10 @@ Al comienzo de la partida, cada jugador tira **1D6** y el resultado más alto ju
 **Todas las unidades empiezan la partida en la Reserva**, fuera del campo de batalla. Van entrando durante la **fase de despliegue** de cada turno: las unidades nuevas, por los puestos de mando que controles; los Refuerzos, directamente en las escuadras ya desplegadas *(ver Fase de despliegue y Refuerzos)*. Algunas reglas propias permiten desplegar de otra forma.
 
 *Cuantos más puestos domines, más unidades nuevas puedes desplegar.*
+
+### Cierre de la Reserva
+
+Antes de empezar, los jugadores acuerdan cuántos turnos dura la partida y **a partir de qué turno se cierra la Reserva**. Desde ese turno ya no entran unidades nuevas ni Refuerzos: lo que siga en la Reserva se queda fuera de la partida.
 
 ## Despliegue inicial
 
