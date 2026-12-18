@@ -232,7 +232,7 @@
       },
       "pasiva": "Las unidades aliadas de rol Apoyo ignoran la cobertura al disparar.",
       "habilidad": "Bombardeo",
-      "habilidad_descripcion": "Elige un punto a 32\" o menos, sin necesidad de verlo. Cada unidad enemiga a 3\" o menos de ese punto sufre 3 impactos directos salvables.",
+      "habilidad_descripcion": "Elige un puesto de mando a 32\" o menos, sin necesidad de verlo. Cada unidad dentro de ese puesto, aliada o enemiga, esté o no trabada, sufre 3 impactos directos salvables.",
       "armas": {
         "disparo": {
           "ataques": "1D6+3",

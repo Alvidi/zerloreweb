@@ -33,7 +33,7 @@ export const ARMY_STYLES = [
       {
         name: "Fuego de apoyo",
         hero: "heroe-el-artificiero",
-        plan: "Los Hostigadores disputan puestos y las Armas Pesadas castigan desde lejos. Con El Artificiero, tus unidades de rol Apoyo ignoran la cobertura al disparar, y su Bombardeo castiga al enemigo que se amontona.",
+        plan: "Los Hostigadores disputan puestos y las Armas Pesadas castigan desde lejos. Con El Artificiero, tus unidades de rol Apoyo ignoran la cobertura al disparar, y su Bombardeo castiga a todo lo que haya dentro de un puesto de mando, también a tus unidades.",
         builds: {
           70: { units: [["hostigadores", 3], ["armas-pesadas", 2], ["explorador", 2]], supportPlan: "Los Exploradores se adelantan para disputar otros puestos." },
           150: { units: [["hostigadores", 6], ["armas-pesadas", 4], ["explorador", 3], ["artilleria", 2]], supportPlan: "Los Exploradores se adelantan. La Artillería aporta fuego desde retaguardia y apenas puede moverse." },

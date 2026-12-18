@@ -310,7 +310,7 @@ Cada vez que una unidad se activa, elige **una** acción:
 - **Retirarse:** se mueve hasta su **Movimiento** y termina a 1" o más de todo enemigo. No puede atacar durante el resto de esa fase *(ver Retirarse del combate)*.
 - **Habilidad:** usa su Habilidad, si es una Habilidad **«En combate»**.
 
-**Usar la Habilidad.** La Habilidad es la acción de la unidad en esa activación: no se mueve ni ataca, **salvo que la propia Habilidad lo diga**. Las que empiezan por **«En combate»** solo pueden usarse en contacto con un enemigo; las demás, solo fuera de contacto. Las que empiezan por **«En el despliegue»** no son una acción: se usan en la fase de despliegue, como indique su texto.
+**Usar la Habilidad.** La Habilidad es la acción de la unidad en esa activación: no se mueve ni ataca, **salvo que la propia Habilidad lo diga**. Las que empiezan por **«En combate»** solo pueden usarse en contacto con un enemigo; las demás, solo fuera de contacto. Las que empiezan por **«En el despliegue»** no son una acción: se usan en la fase de despliegue, como indique su texto. Una Habilidad usada fuera de contacto no puede afectar a una unidad enemiga que esté en contacto con otra unidad, igual que un disparo, salvo que su texto diga lo contrario.
 
 **Impactos directos.** Algunas Habilidades causan **impactos directos**: no se tira Precisión, impactan siempre. El objetivo tira su **Defensa** por cada uno, como en cualquier ataque, y pierde 1 Vida por cada impacto que no bloquee.
 
