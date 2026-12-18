@@ -11,46 +11,46 @@ const UNIT_SPECIALTIES = [
     es: { name: 'Poca pericia', description: 'Esta unidad no tiene habilidad especial.' },
   },
   {
-    es: { name: 'Atrincherado', description: 'Mientras esta unidad esté en cobertura, mejora en 1 la Precisión de sus ataques a distancia.' },
+    es: { name: 'Zafarse', description: 'En combate. Causa 1 impacto directo salvable por cada miniatura a la unidad con la que está trabada y después se retira.' },
   },
   {
-    es: { name: 'Empujón', description: 'Después de resolver todos los ataques cuerpo a cuerpo de la unidad, si el objetivo sobrevive, puedes empujarlo 3" en línea recta alejándolo de los Infantes. Si no puede recorrer las 3", se desplaza hasta donde permita el espacio; si no puede desplazarse, permanece donde está. Si el objetivo es una escuadra, se desplaza toda ella manteniendo la coherencia.' },
+    es: { name: 'Empujón', description: 'En combate. Empuja 3" en línea recta, alejándola, a una unidad enemiga en contacto. No vale contra Criatura ni Blindado.' },
   },
   {
-    es: { name: 'Contra-disparo', description: 'Una vez por turno, cuando una unidad enemiga le dispara y esta unidad sobrevive, puede dispararle de vuelta si la tiene a su alcance y en línea de visión. Este disparo no gana el dado extra de Pesada.' },
+    es: { name: 'A quemarropa', description: 'Causa 2 impactos directos salvables por cada miniatura a cada unidad enemiga a 6" o menos y en línea de visión.' },
   },
   {
-    es: { name: 'Cadena', description: 'Ocupa toda la activación. Una unidad enemiga a 6" o menos y en línea de visión, que no sea de rol Pesado ni Fuego pesado, es arrastrada hasta el contacto y recibe su ataque cuerpo a cuerpo. Si ambas unidades sobreviven, permanecen en contacto.' },
+    es: { name: 'Cadena', description: 'Arrastra hasta el contacto a una unidad enemiga a 6" o menos y en línea de visión, que no sea de rol Criatura ni Blindado, y le causa 3 impactos directos salvables por cada miniatura. Las dos quedan trabadas.' },
   },
   {
-    es: { name: 'Avanzadilla', description: 'Puede desplegarse a 9" o menos de un puesto de mando aliado.' },
+    es: { name: 'Exploración', description: 'En el despliegue. Puede desplegarse a 9" o menos de un puesto de mando aliado.' },
   },
   {
-    es: { name: 'Brinco', description: 'Esta unidad puede ascender en diagonal al moverse, sin necesidad de tocar la base del obstáculo. No puede terminar su movimiento sobre otras miniaturas ni en lugares donde no pueda sostenerse.' },
+    es: { name: 'Golpe y fuga', description: 'En combate. Causa 3 impactos directos salvables por cada miniatura a una unidad en contacto y después se retira.' },
   },
   {
-    es: { name: 'Furia creciente', description: 'Gana 1 dado de ataque por cada Vida que haya perdido, con un máximo de +3.' },
+    es: { name: 'Golpe alto', description: 'Causa 4 impactos directos salvables a una unidad enemiga a 3" o menos, sin necesidad de estar en contacto con ella.' },
   },
   {
-    es: { name: 'Transporte', description: 'Lleva una unidad dentro. Una sola vez en la partida, durante una fase de despliegue, una unidad aliada de tu Reserva puede desplegarse en contacto con este vehículo, como si fuera un puesto de mando. No puede ser de rol Pesado ni Fuego pesado.' },
+    es: { name: 'Transporte', description: 'En el despliegue. Una vez por partida, puedes desplegar una unidad de tu Reserva en contacto con esta unidad, como si fuera un puesto de mando. No puede ser de rol Criatura ni Blindado.' },
   },
   {
-    es: { name: 'Arma secundaria', description: 'Puede disparar dos veces en su activación, a la misma o a distinta unidad. El segundo disparo usa 1D3 ataques en lugar de 1D6.' },
+    es: { name: 'Arrollar', description: 'Mueve hasta 6" en línea recta, atravesando unidades. Cada unidad enemiga que atraviese pierde 1D3 Vidas, sin salvación; una escuadra las pierde una sola vez. No afecta a Criatura ni Blindado. No puede terminar sobre otra unidad.' },
   },
   {
-    es: { name: 'Arsenal', description: 'Puede disparar dos veces en su activación, a la misma o a distinta unidad.' },
+    es: { name: 'Discordia', description: 'Traza una línea recta de 18" desde el Titán. Cada unidad enemiga que toque sufre 5 impactos directos salvables.' },
   },
   {
-    es: { name: 'Fuego indirecto', description: 'Esta unidad puede atacar a objetivos sin línea de visión directa, siempre que estén dentro de su Alcance, salvo que el objetivo esté dentro o debajo de escenografía de bloqueo. Esta unidad no puede moverse.' },
+    es: { name: 'Recolocación', description: 'Puede moverse 3".' },
   },
   {
-    es: { name: 'Fuego de apoyo', description: 'Una vez por turno, cuando otra unidad aliada situada a 6" o menos dispare durante su activación, esta unidad puede abrir fuego contra el mismo objetivo, siempre que esté a su alcance y en línea de visión. Puede hacerlo aunque ya se haya activado.' },
+    es: { name: 'Arma recalentada', description: 'Una unidad enemiga a 32" o menos y en línea de visión pierde 1D3 Vidas por cada miniatura, sin salvación. Después, esta unidad pierde 1 Vida por cada miniatura.' },
   },
   {
-    es: { name: 'Curación', description: 'Ocupa toda la activación. Una unidad aliada a 3" o menos recupera 1D3 Vidas. No puede curarse a sí misma.' },
+    es: { name: 'Curación', description: 'Una unidad aliada a 3" o menos recupera 1D3 Vidas por cada miniatura. No puede curarse a sí misma.' },
   },
   {
-    es: { name: 'Telequinesis', description: 'Ocupa toda la activación y mueve hasta 3" a una unidad enemiga a 12" o menos que no sea de rol Pesado ni Fuego pesado. No puede dejarla a menos de 1" de otra unidad.' },
+    es: { name: 'Telequinesis', description: 'Mueve hasta 3" a una unidad enemiga a 12" o menos que no sea de rol Criatura ni Blindado. No puede dejarla a menos de 1" de otra unidad.' },
   },
 ]
 

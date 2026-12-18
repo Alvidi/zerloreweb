@@ -536,21 +536,20 @@ const cover = diagram(
       <line x1="83" y1="452" x2="280" y2="452" stroke="${C.ink}" stroke-width="1.8" marker-end="url(#zl-shot)"/>`,
   }),
 
-  note('Quién no la tiene', 'Las unidades de rol Pesado y Fuego pesado nunca la tienen.'),
+  note('Quién no la tiene', 'Las unidades de rol Criatura y Blindado nunca la tienen.'),
 
   note('Escuadras', 'Tienen cobertura si la mitad o más de sus integrantes están en ella.'),
 
   note('Certera', 'Las armas con Certera la ignoran: el objetivo no mejora su Defensa.'),
 
-  note('Atrincherado', 'Los Hostigadores en cobertura mejoran en 1 la Precisión al disparar.'),
   ],
 )
 
 /* ── Control de un puesto de mando ──────────────────────────────────────────
    "Si solo hay unidades de un jugador, lo controla ese jugador. Si hay unidades
    de ambos, lo controla el que sume más Valor"; "Si no hay ninguna unidad, o hay
-   empate, el puesto sigue siendo de quien lo tuviera"; Pesado y Fuego pesado no
-   aportan Valor.                                                               */
+   empate, el puesto sigue siendo de quien lo tuviera". Todas las unidades
+   aportan Valor.                                                              */
 const commandPost = diagram(
   'Cómo se decide el control de un puesto de mando',
   'Qué cuenta como estar dentro y cálculo del control por Valor',
@@ -592,8 +591,6 @@ const commandPost = diagram(
   }),
 
   note('Un solo jugador', 'Si solo hay unidades de un jugador, el puesto es suyo.'),
-
-  note('No aportan Valor', 'Las unidades de rol Pesado y Fuego pesado, aunque estén solas.'),
 
   note('Empate o vacío', 'El puesto sigue bajo el control de quien lo tuviera.'),
   ],
@@ -736,9 +733,9 @@ const attackSequence = diagram(
    mueve hasta su Movimiento + el resultado; no puede atacar) y Cargar (elige un
    enemigo, tira 1D6 y se mueve hasta Movimiento + el resultado para atacarlo)". */
 const activationOptions = diagram(
-  'Opciones de activación fuera del combate',
-  'Avanzar y disparar, Correr o Cargar',
-  ['Opciones de activación', 'Sin contacto enemigo, la unidad elige una de las tres.'],
+  'Opciones de activación',
+  'Fuera de contacto: Avanzar, Correr, Cargar o Habilidad. En contacto: Combatir, Retirarse o Habilidad',
+  ['Opciones de activación', 'La unidad elige una sola acción cada vez que se activa.'],
   [
   row({
     tone: 'plain', ok: null, title: 'Avanzar',
@@ -770,7 +767,9 @@ const activationOptions = diagram(
       ${cap(291, 480, 'ataca cuerpo a cuerpo', C.act)}`,
   }),
 
-  note('En contacto', 'Ataca cuerpo a cuerpo o retírate con Movimiento normal, sin atacar.'),
+  note('Habilidad', 'En lugar de moverse o atacar, la unidad usa la Habilidad de su ficha.'),
+
+  note('En contacto', 'Combatir, Retirarse (Movimiento normal, sin atacar) o una Habilidad «En combate».'),
   ],
 )
 /* ── Vidas en escuadras ─────────────────────────────────────────────────────
@@ -993,8 +992,8 @@ const heavy = diagram(
    "mueve hasta tocar la base del obstáculo con su peana y después mide la altura
    que quiere subir, que también consume movimiento. Bajar también consume
    movimiento"; "Algunas unidades pueden trepar en diagonal: miden directamente
-   desde donde están hasta el punto al que suben... como Brinco"; "Las unidades
-   de rol Pesado y Fuego pesado no pueden trepar".                             */
+   desde donde están hasta el punto al que suben"; "Las unidades de rol
+   Criatura y Blindado no pueden trepar".                                     */
 const climbing = diagram(
   'Trepar, trepar en diagonal y bajar',
   'Vista de perfil de dos unidades subiendo al mismo edificio y de otra bajando',
@@ -1004,7 +1003,7 @@ const climbing = diagram(
     tone: 'plain', ok: null, title: 'Dos formas de subir',
     lines: [
       { t: 'Normal: hasta la base y luego en vertical.', fill: C.act },
-      { t: 'En diagonal (Brinco): directo al tejado.', fill: C.ally },
+      { t: 'En diagonal (regla propia): al tejado.', fill: C.ally },
       { t: 'Las dos restan la altura del movimiento.' },
     ],
     draw: `${ground(30, 380, 250)}
@@ -1034,7 +1033,7 @@ const climbing = diagram(
       ${pawn(256, 420, C.act)}`,
   }),
 
-  note('Pesado y Fuego pesado', 'Las unidades de rol Pesado y Fuego pesado no trepan: siempre a nivel de suelo.'),
+  note('Criatura y Blindado', 'Las unidades de rol Criatura y Blindado no trepan: siempre a nivel de suelo.'),
   ],
 )
 

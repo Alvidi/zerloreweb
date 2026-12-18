@@ -51,7 +51,7 @@ const RULES_UNIT_TYPE_ICONS = UNIDADES
 
 // Fichas de ejemplo del reglamento, tomadas del catálogo.
 const RULES_EXAMPLE_UNIT_ID = 'bastion'
-const RULES_EXAMPLE_HERO_ID = 'heroe-guardian-campeon'
+const RULES_EXAMPLE_HERO_ID = 'heroe-la-egida'
 
 function RulesFichaSlot({ type, lang }) {
   const entry = buildUnitEntry(type === 'hero' ? RULES_EXAMPLE_HERO_ID : RULES_EXAMPLE_UNIT_ID)

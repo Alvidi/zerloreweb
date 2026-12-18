@@ -8,22 +8,22 @@ export const ARMY_STYLES = [
     variants: [
       {
         name: "Línea y cobertura",
-        hero: "heroe-centinela",
-        plan: "Los Infantes avanzan hacia los puestos y los Hostigadores los apoyan desde atrás. El Centinela ayuda a defender los puestos que ya controlas.",
+        hero: "heroe-el-estandarte",
+        plan: "Los Infantes avanzan hacia los puestos y los Hostigadores los apoyan desde atrás. Con El Estandarte, tus Soldados cuentan el doble de Valor dentro de un puesto, y con ¡A la carga! se lleva consigo a las unidades que tenga a 3\" o menos.",
         builds: {
-          70: { units: [["infantes", 3], ["hostigadores", 4], ["asaltante", 2]], supportPlan: "Los Asaltantes buscan flancos o puestos alejados." },
-          150: { units: [["infantes", 5], ["hostigadores", 6], ["asaltante", 5], ["bastion", 3]], supportPlan: "Los Asaltantes buscan flancos y los Bastiones refuerzan el fuego de la línea." },
-          200: { units: [["infantes", 7], ["hostigadores", 6], ["asaltante", 5], ["bastion", 5], ["soporte", 2]], supportPlan: "Los Asaltantes buscan flancos, los Bastiones refuerzan el fuego y los Soportes recuperan Vidas de aliados cercanos." },
+          70: { units: [["infantes", 3], ["hostigadores", 4], ["asaltante", 1]], supportPlan: "El Asaltante busca un flanco o un puesto alejado." },
+          150: { units: [["infantes", 6], ["hostigadores", 6], ["asaltante", 4], ["bastion", 2]], supportPlan: "Los Asaltantes buscan flancos y los Bastiones refuerzan el fuego de la línea." },
+          200: { units: [["infantes", 7], ["hostigadores", 7], ["asaltante", 4], ["bastion", 3], ["soporte", 4]], supportPlan: "Los Asaltantes buscan flancos, los Bastiones refuerzan el fuego y los Soportes recuperan Vidas de aliados cercanos." },
         },
       },
       {
         name: "Avance protegido",
-        hero: "heroe-guardian-campeon",
-        plan: "Los Infantes disputan el frente y los Hostigadores dan apoyo a distancia. Mantén al Guardián cerca de la tropa que quieras proteger: puede recibir sus impactos.",
+        hero: "heroe-la-egida",
+        plan: "Los Paladines disputan el frente y los Infantes los acompañan. Con La Égida, tus unidades de rol Élite repiten un dado de Defensa cada vez que reciben un ataque. Con Relevo, ella ocupa el sitio de una unidad aliada trabada.",
         builds: {
-          70: { units: [["infantes", 3], ["hostigadores", 5], ["soporte", 1]], supportPlan: "El Soporte puede recuperar Vidas del Guardián o de otra unidad cercana." },
-          150: { units: [["infantes", 7], ["hostigadores", 7], ["soporte", 2], ["paladin", 3]], supportPlan: "Los Paladines refuerzan el frente y los Soportes recuperan Vidas del Guardián o de otra unidad cercana." },
-          200: { units: [["infantes", 6], ["hostigadores", 8], ["soporte", 2], ["paladin", 5], ["asaltante", 4]], supportPlan: "Los Paladines refuerzan el frente, los Soportes recuperan Vidas y los Asaltantes alcanzan los puestos alejados de esta línea más lenta." },
+          70: { units: [["paladin", 2], ["infantes", 2], ["soporte", 2]], supportPlan: "Los Soportes recuperan Vidas de La Égida o de otra unidad cercana." },
+          150: { units: [["paladin", 4], ["bastion", 3], ["infantes", 5], ["soporte", 2]], supportPlan: "Los Bastiones dan fuego de apoyo y también repiten Defensa. Los Soportes recuperan Vidas." },
+          200: { units: [["paladin", 5], ["bastion", 4], ["infantes", 5], ["soporte", 2], ["asaltante", 4]], supportPlan: "Los Bastiones dan fuego de apoyo, los Soportes recuperan Vidas y los Asaltantes alcanzan los puestos alejados de esta línea más lenta." },
         },
       },
     ],
@@ -31,23 +31,23 @@ export const ARMY_STYLES = [
   { id: "shooting", label: "Disparo", icon: "hostigadores", description: "Apoya a tus tropas y concentra el fuego.",
     variants: [
       {
-        name: "Objetivo marcado",
-        hero: "heroe-cazadora-furtiva",
-        plan: "Dispara primero con la Cazadora para marcar un objetivo. Los Hostigadores disputan puestos y dan pie al Fuego de apoyo de Armas Pesadas si están a 6″ o menos. Armas Pesadas no aporta Valor al control de puestos.",
+        name: "Fuego de apoyo",
+        hero: "heroe-el-artificiero",
+        plan: "Los Hostigadores disputan puestos y las Armas Pesadas castigan desde lejos. Con El Artificiero, tus unidades de rol Apoyo ignoran la cobertura al disparar, y su Bombardeo castiga al enemigo que se amontona.",
         builds: {
-          70: { units: [["hostigadores", 5], ["armas-pesadas", 2], ["bastion", 1]], supportPlan: "El Bastión refuerza la defensa de los puestos y puede responder al fuego enemigo." },
-          150: { units: [["hostigadores", 8], ["armas-pesadas", 4], ["bastion", 3], ["explorador", 3]], supportPlan: "Los Bastiones sostienen los puestos y los Exploradores se adelantan para disputar otros." },
-          200: { units: [["hostigadores", 8], ["armas-pesadas", 4], ["bastion", 5], ["explorador", 2], ["artilleria", 2]], supportPlan: "Los Bastiones sostienen los puestos y los Exploradores se adelantan. La Artillería aporta fuego desde retaguardia: no puede moverse ni aporta Valor a los puestos." },
+          70: { units: [["hostigadores", 3], ["armas-pesadas", 2], ["explorador", 2]], supportPlan: "Los Exploradores se adelantan para disputar otros puestos." },
+          150: { units: [["hostigadores", 6], ["armas-pesadas", 4], ["explorador", 3], ["artilleria", 2]], supportPlan: "Los Exploradores se adelantan. La Artillería aporta fuego desde retaguardia y apenas puede moverse." },
+          200: { units: [["hostigadores", 7], ["armas-pesadas", 4], ["explorador", 3], ["artilleria", 2], ["bastion", 4]], supportPlan: "Los Exploradores se adelantan, la Artillería dispara desde retaguardia y los Bastiones sostienen los puestos." },
         },
       },
       {
-        name: "Tomar y defender",
-        hero: "heroe-centinela",
-        plan: "Los Exploradores se adelantan para disputar puestos. Los Hostigadores llegan después para sostenerlos con el apoyo del Centinela.",
+        name: "Caza a distancia",
+        hero: "heroe-el-espectro",
+        plan: "Los Exploradores se adelantan para disputar puestos y los Hostigadores llegan después para sostenerlos. Con El Espectro, a tus unidades de rol Movilidad no se les puede disparar desde más de 18\".",
         builds: {
-          70: { units: [["hostigadores", 4], ["explorador", 2], ["bastion", 2]], supportPlan: "Los Bastiones refuerzan la defensa de los puestos conquistados." },
-          150: { units: [["hostigadores", 7], ["explorador", 5], ["bastion", 4], ["vehiculo-ligero", 2]], supportPlan: "Los Bastiones refuerzan la defensa y los Vehículos ligeros aportan fuego y Transporte. Los vehículos no aportan Valor a los puestos." },
-          200: { units: [["hostigadores", 8], ["explorador", 5], ["bastion", 4], ["vehiculo-ligero", 3], ["armas-pesadas", 3]], supportPlan: "Los Bastiones refuerzan la defensa y los Vehículos ligeros aportan fuego y Transporte. Coloca Armas Pesadas a 6″ o menos de tus tiradores para aprovechar Fuego de apoyo. Los vehículos y Armas Pesadas no aportan Valor a los puestos." },
+          70: { units: [["explorador", 4], ["hostigadores", 4], ["asaltante", 1]], supportPlan: "El Asaltante amenaza a los tiradores enemigos." },
+          150: { units: [["explorador", 6], ["hostigadores", 8], ["asaltante", 4], ["bastion", 2]], supportPlan: "Los Asaltantes amenazan a los tiradores enemigos y los Bastiones refuerzan los puestos conquistados." },
+          200: { units: [["explorador", 6], ["hostigadores", 8], ["asaltante", 5], ["bastion", 3], ["vehiculo-ligero", 2]], supportPlan: "Los Asaltantes amenazan a los tiradores enemigos, los Bastiones refuerzan los puestos y los Rompefilas aportan fuego y Transporte." },
         },
       },
     ],
@@ -55,47 +55,47 @@ export const ARMY_STYLES = [
   { id: "assault", label: "Asalto", icon: "asaltante", description: "Avanza hacia los puestos y pelea de cerca.",
     variants: [
       {
-        name: "Primera línea",
-        hero: "heroe-gran-caudillo",
-        plan: "Los Infantes avanzan por el centro y aprovechan la mejora a las cargas de Soldados del Gran Caudillo. Los Asaltantes usan su movilidad para atacar desde otro ángulo o disputar un puesto.",
+        name: "Manada",
+        hero: "heroe-el-leviathan",
+        plan: "Los Monstruos abren paso y la Milicia ocupa los puestos. Con El Leviathan, tus unidades de rol Criatura ganan 1 dado de ataque al Cargar, y su Rugido aparta a los enemigos que tenga cerca.",
         builds: {
-          70: { units: [["infantes", 5], ["asaltante", 1], ["paladin", 1]], supportPlan: "El Paladín puede atraer a un enemigo con Cadena para atacarlo de cerca. La mejora del Caudillo solo afecta a Soldados." },
-          150: { units: [["infantes", 6], ["asaltante", 4], ["paladin", 4], ["monstruo", 1]], supportPlan: "Los Paladines refuerzan el frente y el Monstruo abre paso. El Monstruo no aporta Valor a los puestos; la mejora del Caudillo solo afecta a Soldados." },
-          200: { units: [["infantes", 8], ["asaltante", 5], ["paladin", 4], ["monstruo", 2], ["soporte", 2]], supportPlan: "Los Paladines refuerzan el frente, los Monstruos abren paso y los Soportes recuperan Vidas de aliados cercanos. Los Monstruos no aportan Valor a los puestos; la mejora del Caudillo solo afecta a Soldados." },
+          70: { units: [["monstruo", 2], ["milicia", 5], ["asaltante", 1]], supportPlan: "El Asaltante busca un flanco o un puesto alejado." },
+          150: { units: [["monstruo", 4], ["infantes", 4], ["asaltante", 3], ["milicia", 8]], supportPlan: "Los Infantes acompañan a los Monstruos y los Asaltantes buscan flancos." },
+          200: { units: [["monstruo", 5], ["infantes", 5], ["asaltante", 4], ["milicia", 8], ["soporte", 2]], supportPlan: "Los Infantes acompañan a los Monstruos, los Asaltantes buscan flancos y los Soportes recuperan Vidas de aliados cercanos." },
         },
       },
       {
-        name: "Acero en marcha",
-        hero: "heroe-maestro-de-esgrima",
-        plan: "Infantes y Paladines avanzan hacia los puestos. El Maestro mejora su Defensa frente al disparo porque no tienen arma a distancia. Usa a los Paladines para los enfrentamientos más duros.",
+        name: "Marea",
+        hero: "heroe-el-segador",
+        plan: "La Milicia llena los puestos y los Infantes pelean en el frente. El Segador dispara desde atrás y recupera Vidas con Escudo humano a costa de una unidad de Reclutas cercana. Si el enemigo lo derrota, la unidad que lo hizo muere con él.",
         builds: {
-          70: { units: [["infantes", 3], ["paladin", 2], ["soporte", 1]], supportPlan: "El Soporte puede recuperar Vidas del Maestro o de otra unidad cercana." },
-          150: { units: [["infantes", 6], ["paladin", 4], ["soporte", 2], ["monstruo", 2]], supportPlan: "Los Soportes recuperan Vidas y los Monstruos también aprovechan la protección del Maestro frente al disparo. Los Monstruos no aportan Valor a los puestos." },
-          200: { units: [["infantes", 7], ["paladin", 5], ["soporte", 2], ["monstruo", 3], ["asaltante", 2]], supportPlan: "Los Soportes recuperan Vidas y los Monstruos abren paso, aunque no aportan Valor a los puestos. Los Asaltantes buscan flancos; como llevan arma a distancia, no reciben la mejora de Defensa del Maestro." },
+          70: { units: [["milicia", 12], ["infantes", 3], ["paladin", 1]], supportPlan: "El Paladín puede atraer a un enemigo con Cadena y dejarlo trabado." },
+          150: { units: [["milicia", 12], ["infantes", 6], ["paladin", 4], ["asaltante", 3]], supportPlan: "Los Paladines refuerzan el frente y los Asaltantes buscan flancos." },
+          200: { units: [["milicia", 12], ["infantes", 7], ["paladin", 5], ["asaltante", 4], ["alimanas", 12]], supportPlan: "Los Paladines refuerzan el frente, los Asaltantes buscan flancos y las Alimañas añaden disparos baratos." },
         },
       },
     ],
   },
-  { id: "vehicles", label: "Vehículos", icon: "vehiculo-ligero", description: "Blindados y una tropa para conquistar puestos.",
+  { id: "vehicles", label: "Blindados", icon: "vehiculo-ligero", description: "Blindados y una tropa para conquistar puestos.",
     variants: [
       {
         name: "Convoy de apoyo",
-        hero: "heroe-centinela",
-        plan: "Los Vehículos ligeros aportan fuego y pueden desplegar tropas con Transporte. Los Hostigadores y el Centinela se encargan de los puestos: los vehículos no aportan Valor a su control y actúan individualmente.",
+        hero: "heroe-dreadnought",
+        plan: "Los Rompefilas aportan fuego y pueden desplegar tropas con Transporte. Con el Dreadnought, tus unidades de rol Blindado ganan 1 dado de ataque a distancia. Los blindados actúan individualmente.",
         builds: {
-          70: { units: [["vehiculo-ligero", 2], ["hostigadores", 5], ["soporte", 1]], supportPlan: "El Soporte puede reparar un vehículo o recuperar Vidas de otra unidad cercana; también aporta Valor a los puestos." },
-          150: { units: [["vehiculo-ligero", 3], ["hostigadores", 9], ["soporte", 2], ["vehiculo-pesado", 2]], supportPlan: "Los Vehículos pesados refuerzan el fuego y los Soportes pueden reparar los blindados. Los Soportes también aportan Valor a los puestos." },
-          200: { units: [["vehiculo-ligero", 3], ["hostigadores", 8], ["soporte", 2], ["vehiculo-pesado", 3], ["infantes", 5]], supportPlan: "Los Vehículos pesados refuerzan el fuego y los Soportes reparan a los aliados. Los Infantes pueden salir con Transporte y disputar puestos de cerca. Tanto Infantes como Soportes aportan Valor a los puestos." },
+          70: { units: [["vehiculo-ligero", 2], ["hostigadores", 2], ["alimanas", 3]], supportPlan: "Los Hostigadores y las Alimañas ocupan los puestos." },
+          150: { units: [["vehiculo-ligero", 3], ["vehiculo-pesado", 2], ["hostigadores", 5], ["soporte", 2]], supportPlan: "Los Colosos refuerzan el fuego, los Hostigadores ocupan los puestos y los Soportes pueden reparar los blindados." },
+          200: { units: [["vehiculo-ligero", 3], ["vehiculo-pesado", 3], ["hostigadores", 6], ["soporte", 2], ["infantes", 3]], supportPlan: "Los Colosos refuerzan el fuego y los Soportes reparan a los aliados. Los Infantes pueden salir con Transporte y disputar puestos de cerca." },
         },
       },
       {
         name: "Columna blindada",
-        hero: "heroe-centinela",
-        plan: "Los Vehículos pesados cubren el avance con sus armas. Protege a los Hostigadores y al Centinela: aportan Valor a los puestos. Los vehículos siempre actúan individualmente.",
+        hero: "heroe-el-inepto",
+        plan: "Los Colosos cubren el avance con sus armas y abren paso con Arrollar. El Inepto no da ninguna ventaja, pero es tan barato que deja Valor para más blindados. Los blindados siempre actúan individualmente.",
         builds: {
-          70: { units: [["vehiculo-pesado", 1], ["hostigadores", 5], ["vehiculo-ligero", 1]], supportPlan: "El Vehículo ligero añade movilidad y Transporte para desplegar tropas." },
-          150: { units: [["vehiculo-pesado", 3], ["hostigadores", 8], ["vehiculo-ligero", 1], ["bastion", 2]], supportPlan: "El Vehículo ligero facilita el despliegue con Transporte. Los Bastiones acompañan a los Hostigadores y también aportan Valor a los puestos." },
-          200: { units: [["vehiculo-pesado", 2], ["hostigadores", 6], ["vehiculo-ligero", 3], ["bastion", 3], ["titan", 1]], supportPlan: "El Titán concentra el fuego y los Vehículos ligeros facilitan el despliegue con Transporte. Conserva a los Hostigadores y Bastiones para conquistar puestos: el Titán tampoco aporta Valor a su control." },
+          70: { units: [["vehiculo-pesado", 1], ["vehiculo-ligero", 1], ["hostigadores", 5]], supportPlan: "El Rompefilas añade movilidad y Transporte, y los Hostigadores ocupan los puestos." },
+          150: { units: [["vehiculo-pesado", 3], ["vehiculo-ligero", 2], ["hostigadores", 6], ["bastion", 2]], supportPlan: "Los Rompefilas facilitan el despliegue con Transporte. Los Bastiones acompañan a los Hostigadores." },
+          200: { units: [["titan", 1], ["vehiculo-pesado", 2], ["vehiculo-ligero", 3], ["hostigadores", 6], ["bastion", 3]], supportPlan: "El Titán concentra el fuego y los Rompefilas facilitan el despliegue con Transporte. Conserva a los Hostigadores y Bastiones para sostener los puestos." },
         },
       },
     ],
@@ -125,13 +125,9 @@ function resolveComposition(variant, budget) {
   const heroes = units.filter(({ unit }) => isHeroe(unit.id))
   // Un cambio de catálogo nunca permite cargar una lista incompleta,
   // con varios Héroes o por encima del presupuesto.
-  if (total > budget || heroes.length !== 1 || heroes[0].count !== 1 || heroes[0].unit.habilidad === 'Todo para uno') return null
-  const scoresHeavy = heroes[0].unit.habilidad === 'Victoria sobre ruedas'
-  const scoringCount = units.reduce((n, { unit, count }) => {
-    const role = (unit.rol || '').split(',').at(-1).trim()
-    return n + ((role !== 'Fuego pesado' && (role !== 'Pesado' || scoresHeavy)) ? count : 0)
-  }, 0)
-  if (scoringCount < 2) return null
+  if (total > budget || heroes.length !== 1 || heroes[0].count !== 1 || heroes[0].unit.solo === true) return null
+  // Todas las unidades aportan Valor a los puestos: basta con que haya tropa además del Héroe.
+  if (units.reduce((n, { count }) => n + count, 0) < 2) return null
   const key = compositionKey(counts)
   return { name: variant.name, plan: [variant.plan, build.supportPlan].filter(Boolean).join(' '),
     units, unitTotal, total, key, budget }

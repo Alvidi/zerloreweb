@@ -9,14 +9,7 @@ import ArmyTemplates from '../features/generator/components/ArmyTemplates.jsx'
 import { getArmyTemplates } from '../features/generator/armyTemplates.js'
 import { useArmyDraft } from '../features/generator/ArmyDraftContext.jsx'
 import { getUnitClassBadgeSrc, getUnitClassToken } from '../features/generator/unitTypeBadges.js'
-import {
-  HEROES,
-  UNIDADES,
-  buildUnitEntry,
-  getEntryValue,
-  getUnidad,
-  isHeroe,
-} from '../features/generator/catalogUtils.js'
+import { HEROES, UNIDADES, buildUnitEntry, getEntryValue, getUnidad, isHeroe, isSoloHero } from '../features/generator/catalogUtils.js'
 
 const FICHA_CARD_W = 1536
 const FICHA_CARD_H = 1024
@@ -200,10 +193,8 @@ function CountStepper({ count, onAdd, onRemove, addLabel, removeLabel, max = nul
   )
 }
 
-// Un Héroe con esta habilidad es la única unidad de su ejército. Se mira la
-// habilidad y no el id, que cambia cada vez que el Héroe cambia de nombre.
-const ONLY_UNIT_ABILITY = 'Todo para uno'
-const isOnlyUnitHero = (heroId) => getUnidad(heroId)?.habilidad === ONLY_UNIT_ABILITY
+// Un Héroe que juega solo es la única unidad de su ejército.
+const isOnlyUnitHero = isSoloHero
 
 // ─── Página ───────────────────────────────────────────────────────────────
 function Generador() {
@@ -645,7 +636,7 @@ function Generador() {
                         unidad: heroe,
                         cardKey: heroe.id,
                         title: heroe.nombre,
-                        // "Héroe, Fuego pesado" → "Héroe / Fuego pesado": los dos roles.
+                        // "Héroe, Soldado" → "Héroe / Soldado".
                         subline: heroe.rol.split(',').map((rol) => rol.trim()).join(' / '),
                         isInArmy: isChosen,
                         action: (

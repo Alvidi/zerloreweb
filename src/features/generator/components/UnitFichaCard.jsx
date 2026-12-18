@@ -1,12 +1,12 @@
 import { forwardRef, useId, useImperativeHandle, useRef } from 'react'
 import { getAbilityDescription, getAbilityLabel } from '../../../utils/abilities.js'
 import { resolveUnitSpecialtyDescription } from '../../../utils/unitSpecialties.js'
-import { getRoleAbility, splitRoles } from '../../../utils/roleAbilities.js'
+import { splitRoles } from '../../../utils/roleAbilities.js'
 import { getUnitClassToken } from '../unitTypeBadges.js'
 import { getCardPalette, unitIconMarkup } from '../../cards/unitIcons.js'
 import {
   CARD_H, CARD_ICONS, CARD_W, FONT, INK, INK_SOFT, NIGHT, PANEL, PAPER,
-  cham, fitSize, layoutTextBlocks, measureText, octo, rasterizeCardSvg, useCardFonts, wrapText,
+  cham, fitSize, layoutTextBlocks, measureText, octo, rasterizeCardSvg, useCardFonts,
 } from '../../cards/cardKit.js'
 
 // ─── Geometría (lienzo de 1536 × 1024) ────────────────────────────────────
@@ -23,11 +23,13 @@ const RULE_TEXT = 24
 
 /** Tipo de unidad bajo el nombre: "Unidad pesada", "Héroe de élite"… */
 const KIND_BY_ROLE = {
+  reclutas: ['Unidad de reclutas', 'Héroe reclutas'],
   soldado: ['Unidad soldado', 'Héroe soldado'],
-  élite: ['Unidad de élite', 'Héroe de élite'],
-  movilidad: ['Unidad de movilidad', 'Héroe de movilidad'],
-  pesado: ['Unidad pesada', 'Héroe pesado'],
-  'fuego pesado': ['Unidad de fuego pesado', 'Héroe de fuego pesado'],
+  élite: ['Unidad de élite', 'Héroe élite'],
+  movilidad: ['Unidad de movilidad', 'Héroe movilidad'],
+  criatura: ['Criatura', 'Héroe criatura'],
+  blindado: ['Unidad blindada', 'Héroe blindado'],
+  apoyo: ['Unidad de apoyo', 'Héroe apoyo'],
   especial: ['Unidad especial', 'Héroe especial'],
 }
 const unitKind = (roles) => {
@@ -81,9 +83,9 @@ const abilityList = (weapon) =>
 
 /* ── Piezas ─────────────────────────────────────────────────────────────── */
 
-function Txt({ x, y, size, family = FONT.label, weight = 700, fill = '#f2f0eb', anchor = 'middle', ls = 0, children }) {
+function Txt({ x, y, size, family = FONT.label, weight = 700, fill = '#f2f0eb', anchor = 'middle', ls = 0, italic = false, children }) {
   return (
-    <text x={x} y={y} fontSize={size} fontFamily={family} fontWeight={weight} fill={fill} textAnchor={anchor} letterSpacing={ls}>
+    <text x={x} y={y} fontSize={size} fontFamily={family} fontWeight={weight} fill={fill} textAnchor={anchor} letterSpacing={ls} style={italic ? { fontStyle: 'italic', fontSynthesis: 'style' } : undefined}>
       {children}
     </text>
   )
@@ -113,18 +115,9 @@ const weaponNotes = (weapon) => [...new Set(abilityList(weapon))].map((ability) 
   text: getAbilityDescription(ability),
 }))
 
-const notesHeight = (notes) => notes.reduce((height, note, index) => {
-  const lines = wrapText(note.text, NOTES_W, { size: 24, family: FONT.body, weight: 400 })
-  return height + (index ? 18 : 0) + 24 * 1.08 * 1.1 + (lines.length ? 10 : 0) + lines.length * 24 * 1.36
-}, 0)
-
-/** Fiable solo dice que el arma no tiene reglas: se nombra en una línea, sin bloque. */
+/** Fiable solo dice que el arma no tiene reglas: no se escribe nada bajo su tabla. */
 const isPlainNote = (note) => /sin reglas especiales|no tiene reglas especiales/i.test(note.text || '')
 const ruleNotes = (weapon) => weaponNotes(weapon).filter((note) => !isPlainNote(note))
-const plainLabel = (weapon) => {
-  const plain = weaponNotes(weapon).find(isPlainNote)
-  return plain ? `${plain.title} · sin reglas especiales` : 'Sin habilidades de arma'
-}
 
 const BAND_LABEL = (size) => ({ size, family: FONT.label, weight: 700, ls: 2 })
 const BAND_BODY = (size) => ({ size, family: FONT.body, weight: 400 })
@@ -153,7 +146,7 @@ const layoutRoleBand = (notes) => {
       line.parts.push({ text, label, w, gap })
       line.w += gap + w
     }
-    push(`${note.title.toUpperCase()}:`, true)
+    if (note.title) push(`${note.title.toUpperCase()}:`, true)
     note.text.split(/\s+/).filter(Boolean).forEach((word) => push(word, false))
     return lines
   }
@@ -175,55 +168,34 @@ const layoutRoleBand = (notes) => {
   return null
 }
 
-/** Una habilidad de rol por cada rol que la tenga: un Héroe lleva dos. */
-const roleNotes = (roles) => roles
-  .map((role) => ({ title: role, text: getRoleAbility(role) }))
-  .filter((note) => note.text)
+/**
+ * Franja del pie. En una unidad es su descripción (el rol ya va bajo el nombre);
+ * en un Héroe es su Pasiva, la mejora que da a su ejército.
+ */
+const roleNotes = (entry, roles) => {
+  const own = roles.filter((role) => role.toLowerCase() !== 'héroe')
+  if (entry.kind === 'heroe') {
+    return entry.pasiva ? [{ title: `Héroe ${own.join(' ')}`.trim(), text: entry.pasiva }] : []
+  }
+  return entry.descripcion ? [{ title: '', text: `“${entry.descripcion}”` }] : []
+}
 
 const SECTION_HEAD = 76   // insignia y banda de la sección
 const NOTES_PAD = 30      // aire del texto dentro del marco, arriba y abajo
-const PLAIN_STRIP = 42    // línea única de un arma sin reglas
-const EMPTY_WEAPON_H = 132
-const TABLE_MAX = TABLE_H     // los números se quedan en su tamaño de siempre
-const TABLE_MAX_ALONE = TABLE_H
+// Los tres bloques miden lo mismo en todas las fichas: Habilidad, Disparo y
+// Cuerpo a cuerpo están siempre en el mismo sitio, tengan o no contenido.
+const ABILITY_BOX = 200
+const SHOOTING_BOX = 272
+const MELEE_BOX = 222
 
-/**
- * Reparte el alto de la cara derecha entre las dos armas. Primero crecen las
- * tablas (son lo que más se consulta en mesa) y el resto va al texto de reglas.
- * Devuelve, por arma, su alto total y el de su tabla; y cuánto sobra.
- */
-const weaponLayout = (weapons, abilityNotes = []) => {
-  const abilityPlan = abilityNotes.length
-    ? [{ height: SECTION_HEAD + notesHeight(abilityNotes) + NOTES_PAD, tableH: 0, grow: true, hasNotes: true, text: notesHeight(abilityNotes) + NOTES_PAD }]
-    : []
-  const weaponPlans = weapons.map((weapon) => {
-    if (!weapon) return { height: EMPTY_WEAPON_H, tableH: 0, grow: false, text: 0 }
-    const notes = ruleNotes(weapon)
-    const text = notes.length ? notesHeight(notes) + NOTES_PAD : PLAIN_STRIP
-    return { height: SECTION_HEAD + TABLE_H + text, tableH: TABLE_H, grow: true, hasNotes: notes.length > 0, text }
-  })
-  const plans = [...abilityPlan, ...weaponPlans]
-  let free = WEAPON_HEIGHT - WEAPON_GAP * abilityPlan.length - plans.reduce((sum, plan) => sum + plan.height, 0)
-  const live = plans.filter((plan) => plan.grow)
-  const give = (targets, amount) => targets.forEach((plan) => { plan.height += amount; free -= amount })
-
-  if (free > 0 && live.length) {
-    const withNotes = live.filter((plan) => plan.hasNotes)
-    const tableCap = withNotes.length ? TABLE_MAX : TABLE_MAX_ALONE
-    const extra = Math.min(tableCap - TABLE_H, Math.floor(free / live.length))
-    live.forEach((plan) => { if (plan.tableH) plan.tableH += extra })
-    give(live, extra)
-    // Lo que queda da aire al texto de reglas; sin reglas, la cara respira arriba y abajo.
-    if (withNotes.length && free > 0) give(withNotes, Math.floor(free / withNotes.length))
-  } else if (free < 0 && live.length) {
-    // Demasiado texto: se encoge el hueco de las reglas y la letra se ajusta sola.
-    const textSum = live.reduce((sum, plan) => sum + plan.text, 0)
-    const deficit = -free
-    live.forEach((plan) => { plan.height -= Math.round((deficit * plan.text) / textSum) })
-    free = 0
-  }
-  return { abilityPlan: abilityPlan[0] || null, plans: weaponPlans, offset: Math.max(0, Math.floor(free / 2)) }
-}
+const weaponLayout = () => ({
+  abilityPlan: { height: SECTION_HEAD + ABILITY_BOX },
+  plans: [
+    { height: SECTION_HEAD + SHOOTING_BOX, tableH: TABLE_H },
+    { height: SECTION_HEAD + MELEE_BOX, tableH: TABLE_H },
+  ],
+  offset: 0,
+})
 
 /** Habilidad de la unidad: abre la cara derecha, antes de las armas. */
 function AbilitySection({ y, height, notes, palette }) {
@@ -256,12 +228,12 @@ function WeaponSection({ y, height, tableH, label, icon, weapon, columns, palett
     <g>
       <SectionBanner cy={y + 34} label={label} icon={icon} palette={palette} />
       <path d={cham(TABLE_X0, tableY, TABLE_X1 - TABLE_X0, boxH, 8)} fill="#fbfaf7" stroke={palette.onPaper} strokeWidth="1.6" />
-      {weapon ? (
+      {(
         <g>
           <path d={`M${TABLE_X0 + 8} ${tableY}H${TABLE_X1 - 8}L${TABLE_X1} ${tableY + 8}V${tableY + TABLE_HEAD_H}H${TABLE_X0}V${tableY + 8}Z`} fill="#121216" />
           {columns.map((column, index) => {
             const cx = column.x + column.w / 2
-            const value = show(weapon[column.key])
+            const value = show(weapon?.[column.key])
             const size = fitSize(value, column.w - 24, { max: valueMax, min: 18, family: FONT.title, weight: 700 })
             return (
               <g key={column.key}>
@@ -272,11 +244,13 @@ function WeaponSection({ y, height, tableH, label, icon, weapon, columns, palett
             )
           })}
           <line x1={TABLE_X0} y1={tableY + tableH} x2={TABLE_X1} y2={tableY + tableH} stroke={palette.onPaper} strokeWidth="1.2" />
-          {notes.length
-            ? <TextBlocks layout={layout} dividerX={[TABLE_X0 + 80, TABLE_X1 - 80]} palette={palette} />
-            : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + tableH + (boxH - tableH) / 2 + 7} size={20} ls={2.2} fill={INK_SOFT}>{plainLabel(weapon).toUpperCase()}</Txt>}
+          {notes.length ? (
+            <g>
+              <TextBlocks layout={layout} dividerX={[TABLE_X0 + 80, TABLE_X1 - 80]} palette={palette} />
+            </g>
+          ) : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + tableH + (boxH - tableH) / 2 + 13} size={38} family={FONT.title} fill={INK_SOFT}>{DASH}</Txt>}
         </g>
-      ) : <Txt x={(TABLE_X0 + TABLE_X1) / 2} y={tableY + 36} size={23} family={FONT.body} weight={400} fill={INK_SOFT}>{`Sin ataque de ${label.toLowerCase()}.`}</Txt>}
+      )}
     </g>
   )
 }
@@ -329,11 +303,11 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
     ? entry.habilidadDescripcion
     : resolveUnitSpecialtyDescription(entry.habilidad)
 
-  const rolNotes = roleNotes(roles)
+  const rolNotes = roleNotes(entry, roles)
   const band = rolNotes.length ? layoutRoleBand(rolNotes) : null
 
   const abilityNotes = abilityName || abilityDescription ? [{ title: abilityName, text: abilityDescription }] : []
-  const { abilityPlan, plans: [shootingPlan, meleePlan], offset: weaponOffset } = weaponLayout([shooting, melee], abilityNotes)
+  const { abilityPlan, plans: [shootingPlan, meleePlan], offset: weaponOffset } = weaponLayout()
   const abilityY = WEAPON_TOP + weaponOffset
   const shootingY = abilityY + (abilityPlan ? abilityPlan.height + WEAPON_GAP : 0)
 
@@ -464,7 +438,7 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
             x += part.w
             return part.label
               ? <Txt key={`${index}-${partIndex}`} x={at} y={y} size={band.size} anchor="start" ls={2} fill={palette.highlight}>{part.text}</Txt>
-              : <Txt key={`${index}-${partIndex}`} x={at} y={y} size={band.size} family={FONT.body} weight={400} anchor="start" fill="#ece9e2">{part.text}</Txt>
+              : <Txt key={`${index}-${partIndex}`} x={at} y={y} size={band.size} family={FONT.body} weight={400} anchor="start" fill="#ece9e2" italic={entry.kind !== 'heroe'}>{part.text}</Txt>
           })
         }) : null}
 

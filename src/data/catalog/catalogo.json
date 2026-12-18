@@ -3,14 +3,14 @@
     {
       "id": "milicia",
       "nombre": "Milicia",
-      "rol": "Soldado",
+      "rol": "Reclutas",
       "descripcion": "Tropa numerosa y barata, sacrificable. No destaca contra nada.",
       "perfil": {
         "movimiento": "5\"",
-        "vidas": 1,
+        "vidas": 2,
         "defensa": "5+",
         "escuadra": 12,
-        "valor": 1
+        "valor": 2
       },
       "habilidad": "Poca pericia",
       "armas": {
@@ -18,17 +18,15 @@
         "cuerpo_a_cuerpo": {
           "ataques": "1D",
           "alcance": null,
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "precision": "5+",
+          "habilidades_arma": []
         }
       }
     },
     {
       "id": "alimanas",
       "nombre": "Alimañas",
-      "rol": "Soldado",
+      "rol": "Reclutas",
       "descripcion": "Tiradores novatos, numerosos y baratos. Disparan mal, pero son muchos.",
       "perfil": {
         "movimiento": "5\"",
@@ -40,20 +38,16 @@
       "habilidad": "Poca pericia",
       "armas": {
         "disparo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": "18\"",
-          "precision": "5+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "precision": "4+",
+          "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
           "ataques": "1D",
           "alcance": null,
           "precision": "5+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
@@ -67,12 +61,12 @@
         "vidas": 3,
         "defensa": "4+",
         "escuadra": 6,
-        "valor": 5
+        "valor": 6
       },
-      "habilidad": "Atrincherado",
+      "habilidad": "Zafarse",
       "armas": {
         "disparo": {
-          "ataques": "2D",
+          "ataques": "3D",
           "alcance": "24\"",
           "precision": "4+",
           "habilidades_arma": [
@@ -83,9 +77,7 @@
           "ataques": "1D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
@@ -96,7 +88,7 @@
       "descripcion": "Infantería versátil a CaC, pero menos experimentada en Disparo.",
       "perfil": {
         "movimiento": "5\"",
-        "vidas": 3,
+        "vidas": 4,
         "defensa": "4+",
         "escuadra": 6,
         "valor": 7
@@ -105,7 +97,7 @@
       "armas": {
         "disparo": null,
         "cuerpo_a_cuerpo": {
-          "ataques": "3D",
+          "ataques": "4D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -126,10 +118,10 @@
         "escuadra": 3,
         "valor": 11
       },
-      "habilidad": "Contra-disparo",
+      "habilidad": "A quemarropa",
       "armas": {
         "disparo": {
-          "ataques": "3D",
+          "ataques": "4D",
           "alcance": "18\"",
           "precision": "3+",
           "habilidades_arma": [
@@ -137,12 +129,10 @@
           ]
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
@@ -162,7 +152,7 @@
       "armas": {
         "disparo": null,
         "cuerpo_a_cuerpo": {
-          "ataques": "3D",
+          "ataques": "4D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -183,10 +173,10 @@
         "escuadra": 4,
         "valor": 6
       },
-      "habilidad": "Avanzadilla",
+      "habilidad": "Exploración",
       "armas": {
         "disparo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": "36\"",
           "precision": "3+",
           "habilidades_arma": [
@@ -194,12 +184,10 @@
           ]
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "2D",
+          "ataques": "1D",
           "alcance": null,
           "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
@@ -215,18 +203,16 @@
         "escuadra": 4,
         "valor": 8
       },
-      "habilidad": "Brinco",
+      "habilidad": "Golpe y fuga",
       "armas": {
         "disparo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": "6\"",
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "3D",
+          "ataques": "4D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -238,20 +224,20 @@
     {
       "id": "monstruo",
       "nombre": "Monstruo",
-      "rol": "Pesado",
+      "rol": "Criatura",
       "descripcion": "Criatura enorme que solo lucha cuerpo a cuerpo.",
       "perfil": {
         "movimiento": "7\"",
-        "vidas": 6,
+        "vidas": 7,
         "defensa": "4+",
         "escuadra": null,
         "valor": 15
       },
-      "habilidad": "Furia creciente",
+      "habilidad": "Golpe alto",
       "armas": {
         "disparo": null,
         "cuerpo_a_cuerpo": {
-          "ataques": "4D",
+          "ataques": "6D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -262,20 +248,20 @@
     },
     {
       "id": "vehiculo-ligero",
-      "nombre": "Vehículo ligero",
-      "rol": "Pesado",
+      "nombre": "Rompefilas",
+      "rol": "Blindado",
       "descripcion": "Unidad rápida y móvil. Perfecta para alcanzar ubicaciones estratégicas.",
       "perfil": {
         "movimiento": "8\"",
-        "vidas": 5,
-        "defensa": "4+",
+        "vidas": 6,
+        "defensa": "3+",
         "escuadra": null,
         "valor": 13
       },
       "habilidad": "Transporte",
       "armas": {
         "disparo": {
-          "ataques": "3D",
+          "ataques": "5D",
           "alcance": "24\"",
           "precision": "4+",
           "habilidades_arma": [
@@ -283,19 +269,17 @@
           ]
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": null,
           "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
     {
       "id": "vehiculo-pesado",
-      "nombre": "Vehículo pesado",
-      "rol": "Pesado",
+      "nombre": "Coloso",
+      "rol": "Blindado",
       "descripcion": "Blindado de primera línea. Pesado y poderoso.",
       "perfil": {
         "movimiento": "3\"",
@@ -304,31 +288,28 @@
         "escuadra": null,
         "valor": 20
       },
-      "habilidad": "Arma secundaria",
+      "habilidad": "Arrollar",
       "armas": {
         "disparo": {
-          "ataques": "1D6",
+          "ataques": "1D6+3",
           "alcance": "32\"",
           "precision": "4+",
           "habilidades_arma": [
-            "Perforante",
             "Ráfaga"
           ]
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "1D",
+          "ataques": "3D",
           "alcance": null,
           "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
     {
       "id": "titan",
       "nombre": "Titán",
-      "rol": "Pesado",
+      "rol": "Blindado",
       "descripcion": "La mayor amenaza que existe en el campo de batalla.",
       "perfil": {
         "movimiento": "3\"",
@@ -337,10 +318,10 @@
         "escuadra": null,
         "valor": 45
       },
-      "habilidad": "Arsenal",
+      "habilidad": "Discordia",
       "armas": {
         "disparo": {
-          "ataques": "2D6+1",
+          "ataques": "2D6+3",
           "alcance": "32\"",
           "precision": "4+",
           "habilidades_arma": [
@@ -348,7 +329,7 @@
           ]
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "2D6+1",
+          "ataques": "2D6+3",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -360,19 +341,19 @@
     {
       "id": "artilleria",
       "nombre": "Artillería",
-      "rol": "Fuego pesado",
+      "rol": "Apoyo",
       "descripcion": "Potente fuego de largo alcance. No puede moverse de donde es desplegada.",
       "perfil": {
         "movimiento": "—",
-        "vidas": 4,
+        "vidas": 5,
         "defensa": "5+",
         "escuadra": null,
-        "valor": 18
+        "valor": 16
       },
-      "habilidad": "Fuego indirecto",
+      "habilidad": "Recolocación",
       "armas": {
         "disparo": {
-          "ataques": "2D6",
+          "ataques": "2D6+2",
           "alcance": "36\"",
           "precision": "5+",
           "habilidades_arma": [
@@ -383,42 +364,37 @@
           "ataques": "1D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
     {
       "id": "armas-pesadas",
       "nombre": "Armas Pesadas",
-      "rol": "Fuego pesado",
+      "rol": "Apoyo",
       "descripcion": "Equipos de fuego lentos y potentes.",
       "perfil": {
         "movimiento": "3\"",
         "vidas": 4,
-        "defensa": "5+",
+        "defensa": "4+",
         "escuadra": 3,
         "valor": 11
       },
-      "habilidad": "Fuego de apoyo",
+      "habilidad": "Arma recalentada",
       "armas": {
         "disparo": {
-          "ataques": "1D6",
+          "ataques": "1D6+2",
           "alcance": "32\"",
           "precision": "4+",
           "habilidades_arma": [
-            "Pesada",
-            "Perforante"
+            "Pesada"
           ]
         },
         "cuerpo_a_cuerpo": {
           "ataques": "1D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
@@ -437,20 +413,16 @@
       "habilidad": "Curación",
       "armas": {
         "disparo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": "12\"",
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
           "ataques": "1D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
@@ -461,7 +433,7 @@
       "descripcion": "Frágiles, con ataques a distancia muy poderosos.",
       "perfil": {
         "movimiento": "5\"",
-        "vidas": 3,
+        "vidas": 4,
         "defensa": "5+",
         "escuadra": 3,
         "valor": 9
@@ -469,7 +441,7 @@
       "habilidad": "Telequinesis",
       "armas": {
         "disparo": {
-          "ataques": "1D3+1",
+          "ataques": "1D3+2",
           "alcance": "18\"",
           "precision": "—",
           "habilidades_arma": [
@@ -480,9 +452,7 @@
           "ataques": "1D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     }

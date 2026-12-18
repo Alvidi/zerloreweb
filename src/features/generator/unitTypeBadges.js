@@ -1,6 +1,6 @@
 import { unitIconDataUrl } from '../cards/unitIcons.js'
 
-/** Clase de una unidad a partir de su id o su nombre ("heroe-centinela" → "heroe"). */
+/** Clase de una unidad a partir de su id o su nombre ("heroe-la-egida" → "heroe"). */
 export const getUnitClassToken = (value = '') => {
   const normalized = String(value || '')
     .toLowerCase()
@@ -19,8 +19,8 @@ export const getUnitClassToken = (value = '') => {
   if (normalized.startsWith('armas pesadas') || normalized.startsWith('armas-pesadas')) return 'armas-pesadas'
   if (normalized.startsWith('psiquico')) return 'psiquico'
   if (normalized.startsWith('monstruo')) return 'monstruo'
-  if (normalized.startsWith('vehiculo ligero') || normalized.startsWith('vehiculo-ligero')) return 'vehiculo-ligero'
-  if (normalized.startsWith('vehiculo pesado') || normalized.startsWith('vehiculo-pesado')) return 'vehiculo-pesado'
+  if (normalized.startsWith('rompefilas') || normalized.startsWith('vehiculo ligero') || normalized.startsWith('vehiculo-ligero')) return 'vehiculo-ligero'
+  if (normalized.startsWith('coloso') || normalized.startsWith('vehiculo pesado') || normalized.startsWith('vehiculo-pesado')) return 'vehiculo-pesado'
   if (normalized.startsWith('artilleria')) return 'artilleria'
   if (normalized.startsWith('titan')) return 'titan'
   if (normalized.startsWith('capitan')) return 'capitan'

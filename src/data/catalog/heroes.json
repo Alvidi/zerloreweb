@@ -1,197 +1,59 @@
 {
   "heroes": [
     {
-      "id": "heroe-el-iluminado",
-      "nombre": "El Iluminado",
-      "rol": "Héroe, Especial",
-      "descripcion": "Guía espiritual que devuelve a la batalla a los que caen a su lado.",
+      "id": "heroe-el-inepto",
+      "nombre": "El Inepto",
+      "rol": "Héroe, Reclutas",
+      "descripcion": "Un líder sin talento ni carisma. Al menos sale barato.",
       "perfil": {
         "movimiento": "5\"",
-        "vidas": 4,
-        "defensa": "5+",
+        "vidas": 3,
+        "defensa": "4+",
         "escuadra": null,
-        "valor": 15
+        "valor": 5
       },
-      "habilidad": "Levantar a los caídos",
-      "habilidad_descripcion": "Cuando una unidad aliada de rol Soldado, Movilidad o Especial es destruida, se tira 1D6. Con 4+ vuelve en el mismo sitio con 1 Vida. Una escuadra solo cuenta cuando cae entera, y vuelve solo el Capitán. Ninguna unidad puede levantarse dos veces.",
+      "pasiva": "Carne de cañón. No tiene ninguna ventaja de rol.",
+      "habilidad": "Poca pericia",
+      "habilidad_descripcion": "Este Héroe no tiene habilidad.",
       "armas": {
         "disparo": {
-          "ataques": "1D6",
+          "ataques": "3D",
           "alcance": "18\"",
-          "precision": "—",
-          "habilidades_arma": [
-            "Directo"
-          ]
+          "precision": "4+",
+          "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
           "ataques": "2D",
           "alcance": null,
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
     {
-      "id": "heroe-nigromante",
-      "nombre": "Nigromante",
-      "rol": "Héroe, Especial",
-      "descripcion": "Señor de los muertos. Sus tropas nunca se acaban.",
-      "perfil": {
-        "movimiento": "5\"",
-        "vidas": 4,
-        "defensa": "5+",
-        "escuadra": null,
-        "valor": 20
-      },
-      "habilidad": "Horda eterna",
-      "habilidad_descripcion": "Las unidades aliadas de rol Soldado que mueren vuelven a la Reserva tal y como empezaron.",
-      "armas": {
-        "disparo": {
-          "ataques": "1D6",
-          "alcance": "18\"",
-          "precision": "—",
-          "habilidades_arma": [
-            "Directo",
-            "Perforante"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "1D",
-          "alcance": null,
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-archimago-arcano",
-      "nombre": "Archimago Arcano",
-      "rol": "Héroe, Especial",
-      "descripcion": "Maestro arcano que dobla el espacio a su antojo.",
-      "perfil": {
-        "movimiento": "5\"",
-        "vidas": 4,
-        "defensa": "5+",
-        "escuadra": null,
-        "valor": 16
-      },
-      "habilidad": "Teleportación",
-      "habilidad_descripcion": "Ocupa toda la activación. Este Héroe intercambia su posición con una unidad aliada de rol Soldado, Movilidad, Élite o Especial.",
-      "armas": {
-        "disparo": {
-          "ataques": "1D6",
-          "alcance": "24\"",
-          "precision": "—",
-          "habilidades_arma": [
-            "Directo",
-            "Perforante"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "1D",
-          "alcance": null,
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-guardian-campeon",
-      "nombre": "Guardián Campeón",
-      "rol": "Héroe, Élite",
-      "descripcion": "Muralla viviente que atrae todos los golpes.",
-      "perfil": {
-        "movimiento": "5\"",
-        "vidas": 8,
-        "defensa": "3+",
-        "escuadra": null,
-        "valor": 17
-      },
-      "habilidad": "Interponerse",
-      "habilidad_descripcion": "Cuando una unidad aliada a 6\" o menos de este Héroe va a recibir impactos, este Héroe puede recibirlos en su lugar y tirar él su Defensa.",
-      "armas": {
-        "disparo": {
-          "ataques": "2D",
-          "alcance": "12\"",
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "4D",
-          "alcance": null,
-          "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-mariscal-de-hierro",
-      "nombre": "Mariscal de Hierro",
-      "rol": "Héroe, Pesado",
-      "descripcion": "Comandante de blindados que dirige la ofensiva desde su torreta.",
-      "perfil": {
-        "movimiento": "6\"",
-        "vidas": 9,
-        "defensa": "3+",
-        "escuadra": null,
-        "valor": 26
-      },
-      "habilidad": "Victoria sobre ruedas",
-      "habilidad_descripcion": "Las unidades aliadas de rol Pesado aportan su Valor a los puestos de mando.",
-      "armas": {
-        "disparo": {
-          "ataques": "1D6+2",
-          "alcance": "32\"",
-          "precision": "4+",
-          "habilidades_arma": [
-            "Perforante"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "1D",
-          "alcance": null,
-          "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-gran-caudillo",
-      "nombre": "Gran Caudillo",
+      "id": "heroe-el-estandarte",
+      "nombre": "El Estandarte",
       "rol": "Héroe, Soldado",
       "descripcion": "Líder de primera línea que arrastra a los suyos a la carga.",
       "perfil": {
         "movimiento": "5\"",
-        "vidas": 5,
+        "vidas": 6,
         "defensa": "4+",
         "escuadra": null,
         "valor": 16
       },
-      "habilidad": "Grito de guerra",
-      "habilidad_descripcion": "Cuando una unidad aliada de rol Soldado carga, su ataque cuerpo a cuerpo gana 1 dado de ataque.",
+      "pasiva": "Las unidades aliadas de rol Soldado cuentan el doble de Valor dentro de un puesto de mando.",
+      "habilidad": "¡A la carga!",
+      "habilidad_descripcion": "Este Héroe carga. Las unidades aliadas a 3\" o menos de él que aún no se hayan activado se mueven con él y quedan activadas. Si llega al contacto, llegan también y atacan. Si la carga falla, avanzan con él y nadie ataca.",
       "armas": {
         "disparo": {
-          "ataques": "1D",
+          "ataques": "2D",
           "alcance": "12\"",
           "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "4D",
+          "ataques": "5D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -201,215 +63,86 @@
       }
     },
     {
-      "id": "heroe-ingeniero-de-asedio",
-      "nombre": "Ingeniero de Asedio",
-      "rol": "Héroe, Fuego pesado",
-      "descripcion": "Experto en asedio que hace avanzar los cañones.",
-      "perfil": {
-        "movimiento": "4\"",
-        "vidas": 5,
-        "defensa": "4+",
-        "escuadra": null,
-        "valor": 14
-      },
-      "habilidad": "Esfuerzo",
-      "habilidad_descripcion": "Las unidades aliadas de rol Fuego pesado ganan +3\" de Movimiento. La Artillería pasa a tener Movimiento 3\", pero solo puede Avanzar.",
-      "armas": {
-        "disparo": {
-          "ataques": "1D6+2",
-          "alcance": "32\"",
-          "precision": "4+",
-          "habilidades_arma": [
-            "Perforante"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "1D",
-          "alcance": null,
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-el-elegido",
-      "nombre": "El Elegido",
+      "id": "heroe-la-egida",
+      "nombre": "La Égida",
       "rol": "Héroe, Élite",
-      "descripcion": "Se sacrifica para que sus hermanos no fallen.",
+      "descripcion": "Protectora de los suyos. Ocupa el lugar del que va a caer.",
       "perfil": {
         "movimiento": "5\"",
-        "vidas": 7,
+        "vidas": 8,
         "defensa": "3+",
         "escuadra": null,
-        "valor": 17
+        "valor": 20
       },
-      "habilidad": "Otra oportunidad",
-      "habilidad_descripcion": "Este Héroe puede perder 1 Vida para repetir un dado de cualquier tirada suya o de una unidad aliada de rol Soldado o Élite.",
+      "pasiva": "Las unidades aliadas de rol Élite pueden repetir un dado de Defensa cada vez que reciben un ataque.",
+      "habilidad": "Relevo",
+      "habilidad_descripcion": "Intercambia su posición con una unidad aliada trabada a 9\" o menos. Este Héroe queda trabado en su lugar.",
       "armas": {
         "disparo": {
           "ataques": "3D",
-          "alcance": "24\"",
-          "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "alcance": "12\"",
+          "precision": "4+",
+          "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "3D",
+          "ataques": "5D",
           "alcance": null,
           "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
+          "habilidades_arma": []
         }
       }
     },
     {
-      "id": "heroe-centinela",
-      "nombre": "Centinela",
-      "rol": "Héroe, Soldado",
-      "descripcion": "Defensora incansable de los puestos de mando.",
+      "id": "heroe-el-espectro",
+      "nombre": "El Espectro",
+      "rol": "Héroe, Movilidad",
+      "descripcion": "Cazador que aparece donde el enemigo se creía a salvo.",
       "perfil": {
-        "movimiento": "5\"",
+        "movimiento": "7\"",
         "vidas": 5,
         "defensa": "4+",
         "escuadra": null,
         "valor": 12
       },
-      "habilidad": "Baluarte",
-      "habilidad_descripcion": "Las unidades aliadas dentro de un puesto de mando que controles están en cobertura, salvo las de rol Pesado y Fuego pesado.",
+      "pasiva": "A las unidades aliadas de rol Movilidad no se les puede disparar desde más de 18\".",
+      "habilidad": "Pasada",
+      "habilidad_descripcion": "Mueve hasta 12\" en línea recta, atravesando unidades. Cada unidad enemiga que atraviese sufre 3 impactos directos salvables.",
       "armas": {
         "disparo": {
           "ataques": "3D",
-          "alcance": "24\"",
-          "precision": "4+",
-          "habilidades_arma": [
-            "Disparo certero"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "2D",
-          "alcance": null,
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-cazadora-furtiva",
-      "nombre": "Cazadora Furtiva",
-      "rol": "Héroe, Movilidad",
-      "descripcion": "Rastreadora que marca a sus presas para el resto del ejército.",
-      "perfil": {
-        "movimiento": "7\"",
-        "vidas": 4,
-        "defensa": "4+",
-        "escuadra": null,
-        "valor": 12
-      },
-      "habilidad": "Marcado",
-      "habilidad_descripcion": "Cuando este Héroe dispara a una unidad, los demás ataques a distancia aliados contra esa misma unidad ganan 1 dado de ataque hasta el final de tu fase.",
-      "armas": {
-        "disparo": {
-          "ataques": "2D",
           "alcance": "36\"",
           "precision": "3+",
           "habilidades_arma": [
-            "Implacable",
             "Certera"
           ]
         },
         "cuerpo_a_cuerpo": {
           "ataques": "2D",
           "alcance": null,
-          "precision": "4+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-el-segador",
-      "nombre": "El Segador",
-      "rol": "Héroe, Especial",
-      "descripcion": "Recolector de almas. Cada uno de los suyos que cae abre paso a otro.",
-      "perfil": {
-        "movimiento": "5\"",
-        "vidas": 6,
-        "defensa": "4+",
-        "escuadra": null,
-        "valor": 16
-      },
-      "habilidad": "Cosecha de almas",
-      "habilidad_descripcion": "Cuando una unidad aliada es destruida, deja un marcador en ese lugar. En la siguiente fase de despliegue puedes desplegar ahí una unidad de tu Reserva, como si fuera un puesto de mando. Después se retiran todos los marcadores.",
-      "armas": {
-        "disparo": null,
-        "cuerpo_a_cuerpo": {
-          "ataques": "4D",
-          "alcance": null,
           "precision": "3+",
-          "habilidades_arma": [
-            "Golpe crítico"
-          ]
+          "habilidades_arma": []
         }
       }
     },
     {
-      "id": "heroe-picaro",
-      "nombre": "Pícaro",
-      "rol": "Héroe, Movilidad",
-      "descripcion": "Asesino que se mueve sin ser visto.",
+      "id": "heroe-el-leviathan",
+      "nombre": "El Leviathan",
+      "rol": "Héroe, Criatura",
+      "descripcion": "Bestia colosal. Su rugido pone en fuga a quien tenga cerca.",
       "perfil": {
         "movimiento": "7\"",
-        "vidas": 4,
+        "vidas": 9,
         "defensa": "4+",
         "escuadra": null,
-        "valor": 12
+        "valor": 22
       },
-      "habilidad": "Sombras",
-      "habilidad_descripcion": "Las unidades aliadas de rol Movilidad no pueden ser objetivo de disparos a más de 12\".",
-      "armas": {
-        "disparo": {
-          "ataques": "1D",
-          "alcance": "12\"",
-          "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "3D",
-          "alcance": null,
-          "precision": "3+",
-          "habilidades_arma": [
-            "Golpe crítico"
-          ]
-        }
-      }
-    },
-    {
-      "id": "heroe-maestro-de-esgrima",
-      "nombre": "Maestro de Esgrima",
-      "rol": "Héroe, Élite",
-      "descripcion": "Espadachín legendario que desvía las balas con su hoja.",
-      "perfil": {
-        "movimiento": "6\"",
-        "vidas": 7,
-        "defensa": "3+",
-        "escuadra": null,
-        "valor": 19
-      },
-      "habilidad": "Desviar balas",
-      "habilidad_descripcion": "Las unidades aliadas sin arma a distancia mejoran en 1 su Defensa contra ataques a distancia.",
+      "pasiva": "Las unidades aliadas de rol Criatura ganan 1 dado de ataque al Cargar.",
+      "habilidad": "Rugido",
+      "habilidad_descripcion": "Todas las unidades enemigas a 6\" o menos, salvo Criatura y Blindado, huyen 6\" en línea recta, alejándose.",
       "armas": {
         "disparo": null,
         "cuerpo_a_cuerpo": {
-          "ataques": "4D",
+          "ataques": "7D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -419,55 +152,23 @@
       }
     },
     {
-      "id": "heroe-caballero-de-la-muerte",
-      "nombre": "Caballero de la Muerte",
-      "rol": "Héroe, Movilidad",
-      "descripcion": "Siempre llega antes que nadie. Cuando el enemigo despierta, ya está ahí.",
-      "perfil": {
-        "movimiento": "7\"",
-        "vidas": 5,
-        "defensa": "4+",
-        "escuadra": null,
-        "valor": 14
-      },
-      "habilidad": "Primero en golpear",
-      "habilidad_descripcion": "Tu ejército juega siempre primero. Si este Héroe muere, se vuelve a tirar el dado para decidir el orden del resto de la partida. Si los dos ejércitos tienen esta habilidad, se tira con normalidad.",
-      "armas": {
-        "disparo": {
-          "ataques": "2D",
-          "alcance": "18\"",
-          "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        },
-        "cuerpo_a_cuerpo": {
-          "ataques": "3D",
-          "alcance": null,
-          "precision": "3+",
-          "habilidades_arma": [
-            "Fiable"
-          ]
-        }
-      }
-    },
-    {
       "id": "heroe-gran-deidad",
       "nombre": "Gran Deidad",
-      "rol": "Héroe, Pesado",
-      "descripcion": "Un ejército entero en un solo ser. Donde pisa, no queda nada.",
+      "rol": "Héroe, Blindado",
+      "descripcion": "Un ejército entero en un solo ser.",
       "perfil": {
         "movimiento": "6\"",
-        "vidas": 30,
+        "vidas": 24,
         "defensa": "3+",
         "escuadra": null,
         "valor": 70
       },
-      "habilidad": "Todo para uno",
-      "habilidad_descripcion": "Es la única unidad de tu ejército. Puede disparar dos veces en su activación, a la misma o a distinta unidad. Este Héroe puede conquistar puestos de mando.",
+      "pasiva": "Este Héroe juega solo: no puede haber otras unidades aliadas en el campo de batalla. Si las hay cuando se despliega, son destruidas al momento.",
+      "habilidad": "Hiperrayo",
+      "habilidad_descripcion": "Traza una línea recta de 24\" desde este Héroe. Cada unidad enemiga que toque sufre 8 impactos directos salvables.",
       "armas": {
         "disparo": {
-          "ataques": "2D6+3",
+          "ataques": "2D6+4",
           "alcance": "32\"",
           "precision": "3+",
           "habilidades_arma": [
@@ -475,45 +176,110 @@
           ]
         },
         "cuerpo_a_cuerpo": {
-          "ataques": "2D6+3",
+          "ataques": "2D6+4",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
             "Perforante"
           ]
         }
+      },
+      "solo": true
+    },
+    {
+      "id": "heroe-dreadnought",
+      "nombre": "Dreadnought",
+      "rol": "Héroe, Blindado",
+      "descripcion": "Fortaleza en movimiento. Lleva el frente allí donde va.",
+      "perfil": {
+        "movimiento": "6\"",
+        "vidas": 10,
+        "defensa": "3+",
+        "escuadra": null,
+        "valor": 26
+      },
+      "pasiva": "Las unidades aliadas de rol Blindado ganan 1 dado de ataque a distancia.",
+      "habilidad": "Baluarte",
+      "habilidad_descripcion": "En combate. Todas las unidades enemigas en contacto con este Héroe sufren 2 impactos directos salvables y son empujadas 6\" en línea recta, alejándolas. Las de rol Criatura y Blindado sufren los impactos, pero no son empujadas.",
+      "armas": {
+        "disparo": {
+          "ataques": "1D6+4",
+          "alcance": "32\"",
+          "precision": "4+",
+          "habilidades_arma": [
+            "Perforante"
+          ]
+        },
+        "cuerpo_a_cuerpo": {
+          "ataques": "3D",
+          "alcance": null,
+          "precision": "3+",
+          "habilidades_arma": []
+        }
       }
     },
     {
-      "id": "heroe-el-inepto",
-      "nombre": "El Inepto",
-      "rol": "Héroe, Soldado",
-      "descripcion": "Un líder sin talento ni carisma. Al menos sale barato.",
+      "id": "heroe-el-artificiero",
+      "nombre": "El Artificiero",
+      "rol": "Héroe, Apoyo",
+      "descripcion": "Maestro del fuego de área. Castiga al enemigo que se amontona.",
       "perfil": {
-        "movimiento": "5\"",
-        "vidas": 3,
+        "movimiento": "4\"",
+        "vidas": 5,
         "defensa": "4+",
         "escuadra": null,
-        "valor": 5
+        "valor": 16
       },
-      "habilidad": "Poca pericia",
-      "habilidad_descripcion": "Este Héroe no tiene habilidad.",
+      "pasiva": "Las unidades aliadas de rol Apoyo ignoran la cobertura al disparar.",
+      "habilidad": "Bombardeo",
+      "habilidad_descripcion": "Elige un punto a 32\" o menos, sin necesidad de verlo. Cada unidad enemiga a 3\" o menos de ese punto sufre 3 impactos directos salvables.",
       "armas": {
         "disparo": {
-          "ataques": "1D",
-          "alcance": "12\"",
+          "ataques": "1D6+3",
+          "alcance": "32\"",
           "precision": "4+",
           "habilidades_arma": [
-            "Fiable"
+            "Perforante"
           ]
         },
         "cuerpo_a_cuerpo": {
           "ataques": "2D",
           "alcance": null,
           "precision": "4+",
+          "habilidades_arma": []
+        }
+      }
+    },
+    {
+      "id": "heroe-el-segador",
+      "nombre": "El Segador",
+      "rol": "Héroe, Especial",
+      "descripcion": "Recolector de almas. Quien acabe con él cae a su lado.",
+      "perfil": {
+        "movimiento": "5\"",
+        "vidas": 4,
+        "defensa": "5+",
+        "escuadra": null,
+        "valor": 14
+      },
+      "pasiva": "Si este Héroe muere, la unidad que lo derrotó muere con él.",
+      "habilidad": "Escudo humano",
+      "habilidad_descripcion": "Una unidad aliada de rol Reclutas a 3\" o menos pierde 1 Vida, sin salvación, y este Héroe recupera 1 Vida.",
+      "armas": {
+        "disparo": {
+          "ataques": "1D6+1",
+          "alcance": "18\"",
+          "precision": "—",
           "habilidades_arma": [
-            "Fiable"
+            "Directo",
+            "Perforante"
           ]
+        },
+        "cuerpo_a_cuerpo": {
+          "ataques": "2D",
+          "alcance": null,
+          "precision": "4+",
+          "habilidades_arma": []
         }
       }
     }
