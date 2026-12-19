@@ -172,10 +172,9 @@ const layoutRoleBand = (notes) => {
  * Franja del pie. En una unidad es su descripción (el rol ya va bajo el nombre);
  * en un Héroe es su Pasiva, la mejora que da a su ejército.
  */
-const roleNotes = (entry, roles) => {
-  const own = roles.filter((role) => role.toLowerCase() !== 'héroe')
+const roleNotes = (entry) => {
   if (entry.kind === 'heroe') {
-    return entry.pasiva ? [{ title: `Héroe ${own.join(' ')}`.trim(), text: entry.pasiva }] : []
+    return entry.pasiva ? [{ title: entry.pasivaNombre || 'Pasiva', text: entry.pasiva }] : []
   }
   return entry.descripcion ? [{ title: '', text: `“${entry.descripcion}”` }] : []
 }
@@ -303,7 +302,7 @@ const UnitFichaCard = forwardRef(function UnitFichaCard({ entry, imageDataUrl, o
     ? entry.habilidadDescripcion
     : resolveUnitSpecialtyDescription(entry.habilidad)
 
-  const rolNotes = roleNotes(entry, roles)
+  const rolNotes = roleNotes(entry)
   const band = rolNotes.length ? layoutRoleBand(rolNotes) : null
 
   const abilityNotes = abilityName || abilityDescription ? [{ title: abilityName, text: abilityDescription }] : []

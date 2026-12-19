@@ -35,6 +35,7 @@ export const buildUnitEntry = (unidadId) => {
     habilidadDescripcion: unidad.habilidad_descripcion || '',
     // Pasiva del rol de Héroe; las unidades no tienen.
     pasiva: unidad.pasiva || '',
+    pasivaNombre: unidad.pasiva_nombre || '',
     perfil: unidad.perfil,
     armas: unidad.armas,
   }

@@ -12,7 +12,8 @@
         "escuadra": null,
         "valor": 5
       },
-      "pasiva": "Carne de cañón. No tiene ninguna ventaja de rol.",
+      "pasiva_nombre": "Sin mando",
+      "pasiva": "Este Héroe no tiene Pasiva.",
       "habilidad": "Poca pericia",
       "habilidad_descripcion": "Este Héroe no tiene habilidad.",
       "armas": {
@@ -42,6 +43,7 @@
         "escuadra": null,
         "valor": 16
       },
+      "pasiva_nombre": "Bandera en alto",
       "pasiva": "Las unidades aliadas de rol Soldado cuentan el doble de Valor dentro de un puesto de mando.",
       "habilidad": "¡A la carga!",
       "habilidad_descripcion": "Este Héroe carga. Las unidades aliadas a 3\" o menos de él que aún no se hayan activado se mueven con él y quedan activadas. Si llega al contacto, llegan también y atacan. Si la carga falla, avanzan con él y nadie ataca.",
@@ -74,6 +76,7 @@
         "escuadra": null,
         "valor": 20
       },
+      "pasiva_nombre": "Muro de escudos",
       "pasiva": "Las unidades aliadas de rol Élite pueden repetir un dado de Defensa cada vez que reciben un ataque.",
       "habilidad": "Relevo",
       "habilidad_descripcion": "Intercambia su posición con una unidad aliada trabada a 9\" o menos. Este Héroe queda trabado en su lugar.",
@@ -104,6 +107,7 @@
         "escuadra": null,
         "valor": 12
       },
+      "pasiva_nombre": "Entre sombras",
       "pasiva": "A las unidades aliadas de rol Movilidad no se les puede disparar desde más de 18\".",
       "habilidad": "Pasada",
       "habilidad_descripcion": "Mueve hasta 12\" en línea recta, atravesando unidades. Cada unidad enemiga que atraviese sufre 3 impactos directos salvables.",
@@ -136,6 +140,7 @@
         "escuadra": null,
         "valor": 22
       },
+      "pasiva_nombre": "Furia de la manada",
       "pasiva": "Las unidades aliadas de rol Criatura ganan 1 dado de ataque al Cargar.",
       "habilidad": "Rugido",
       "habilidad_descripcion": "Todas las unidades enemigas a 6\" o menos, salvo Criatura y Blindado, huyen 6\" en línea recta, alejándose.",
@@ -163,6 +168,7 @@
         "escuadra": null,
         "valor": 70
       },
+      "pasiva_nombre": "Ejército de uno",
       "pasiva": "Este Héroe juega solo: no puede haber otras unidades aliadas en el campo de batalla. Si las hay cuando se despliega, son destruidas al momento.",
       "habilidad": "Hiperrayo",
       "habilidad_descripcion": "Traza una línea recta de 24\" desde este Héroe. Cada unidad enemiga que toque sufre 8 impactos directos salvables.",
@@ -198,6 +204,7 @@
         "escuadra": null,
         "valor": 26
       },
+      "pasiva_nombre": "Fuego coordinado",
       "pasiva": "Las unidades aliadas de rol Blindado ganan 1 dado de ataque a distancia.",
       "habilidad": "Baluarte",
       "habilidad_descripcion": "En combate. Todas las unidades enemigas en contacto con este Héroe sufren 2 impactos directos salvables y son empujadas 6\" en línea recta, alejándolas. Las de rol Criatura y Blindado sufren los impactos, pero no son empujadas.",
@@ -230,6 +237,7 @@
         "escuadra": null,
         "valor": 16
       },
+      "pasiva_nombre": "Tiro calculado",
       "pasiva": "Las unidades aliadas de rol Apoyo ignoran la cobertura al disparar.",
       "habilidad": "Bombardeo",
       "habilidad_descripcion": "Elige un puesto de mando a 32\" o menos, sin necesidad de verlo. Cada unidad dentro de ese puesto, aliada o enemiga, esté o no trabada, sufre 3 impactos directos salvables.",
@@ -262,6 +270,7 @@
         "escuadra": null,
         "valor": 14
       },
+      "pasiva_nombre": "Deuda de sangre",
       "pasiva": "Si este Héroe muere, la unidad que lo derrotó muere con él.",
       "habilidad": "Escudo humano",
       "habilidad_descripcion": "Una unidad aliada de rol Reclutas a 3\" o menos pierde 1 Vida, sin salvación, y este Héroe recupera 1 Vida.",

@@ -143,10 +143,10 @@ Cada tipo pertenece a un **rol**, que agrupa unidades con una función parecida.
 
 Cada ejército lleva **un único Héroe**, obligatorio, y es lo primero que se elige al preparar el ejército. Es siempre la **primera unidad en desplegarse** *(ver Despliegue inicial)*.
 
-Un Héroe tiene dos reglas propias, escritas en su ficha:
+Un Héroe tiene un **rol**, como cualquier otra unidad, y dos reglas propias escritas en su ficha:
 
-- **Rol de Héroe.** Indica a qué rol pertenece (Héroe Soldado, Héroe Blindado…) y funciona como una **Pasiva**: una mejora que está siempre en efecto, sin que haya que activarla. El Héroe cuenta como una unidad de ese rol.
-- **Habilidad.** Lo que el Héroe hace como acción al activarse, igual que la de cualquier unidad *(ver Opciones de activación)*.
+- **Pasiva del Héroe.** Una mejora que está siempre en efecto, sin que haya que activarla.
+- **Habilidad del Héroe.** Lo que el Héroe hace como acción al activarse, igual que la de cualquier unidad *(ver Opciones de activación)*.
 
 Si el Héroe es destruido, su Pasiva deja de aplicarse durante el resto de la partida.
 
