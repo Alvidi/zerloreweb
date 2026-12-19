@@ -56,6 +56,13 @@ const abilityText = (unidad) => (isHeroe(unidad.id)
   ? unidad.habilidad_descripcion || ''
   : resolveUnitSpecialtyDescription(unidad.habilidad))
 const ownRoles = (unidad) => splitRoles(unidad.rol).filter((role) => role.toLowerCase() !== 'héroe')
+/** Con qué puede atacar: sin arma a distancia no hay Disparo; sin daño no hay Habilidad. */
+const canUseMode = (unidad, mode) => (mode === 'habilidad'
+  ? Boolean(readAbilityDamage(abilityText(unidad)))
+  : Boolean(unidad.armas[mode]))
+const usableMode = (unidad, mode) => (canUseMode(unidad, mode)
+  ? mode
+  : unidad.armas.disparo ? 'disparo' : 'cuerpo_a_cuerpo')
 const classColor = (unidad) => `var(--class-${getUnitClassToken(unidad.id) || 'heroe'})`
 
 /**
@@ -192,6 +199,7 @@ function Simulacion() {
   const [halfRange, setHalfRange] = useState(false)
   const [cover, setCover] = useState(false)
   const [fight, setFight] = useState(null)
+  const [abilityHint, setAbilityHint] = useState(false)
   const timers = useRef([])
   const rolls = useRef(0)
   const stageRef = useRef(null)
@@ -216,8 +224,7 @@ function Simulacion() {
     const next = getUnidad(id)
     setAttackerId(id)
     setAttackerMinis((current) => Math.min(current, maxMinis(next)))
-    // Una unidad sin arma a distancia pasa a atacar cuerpo a cuerpo.
-    if (mode === 'disparo' && !next.armas.disparo) setMode('cuerpo_a_cuerpo')
+    setMode((current) => usableMode(next, current))
   }
   const chooseDefender = (id) => {
     setDefenderId(id)
@@ -228,7 +235,13 @@ function Simulacion() {
     setDefenderId(attackerId)
     setAttackerMinis(defenderMinis)
     setDefenderMinis(attackerMinis)
-    if (mode === 'disparo' && !defender.armas.disparo) setMode('cuerpo_a_cuerpo')
+    setMode((current) => usableMode(defender, current))
+  }
+
+  // En el móvil no hay ratón: al tocar el botón apagado, el aviso sale un momento.
+  const showAbilityHint = () => {
+    setAbilityHint(true)
+    timers.current.push(window.setTimeout(() => setAbilityHint(false), 2600))
   }
 
   const weapon = mode === 'habilidad' ? null : attacker.armas[mode]
@@ -405,14 +418,27 @@ function Simulacion() {
         <UnitPicker side="attacker" unidad={attacker} minis={attackerMinis} onUnit={chooseAttacker} onMinis={setAttackerMinis}>
           <div className="sim-modes" role="group" aria-label="Con qué ataca">
             {MODES.map((item) => {
-              const missing = item.id !== 'habilidad' && !attacker.armas[item.id]
+              const available = canUseMode(attacker, item.id)
+              if (item.id === 'habilidad' && !available) {
+                // Se ve apagado, pero sigue respondiendo para poder explicar por qué.
+                return (
+                  <span key={item.id} className={`sim-mode-wrap${abilityHint ? ' show-hint' : ''}`}>
+                    <button type="button" className="sim-mode is-off" aria-disabled="true" aria-describedby="sim-ability-hint" onClick={showAbilityHint}>
+                      {item.label}
+                    </button>
+                    <span className="sim-bubble" id="sim-ability-hint" role="tooltip">
+                      {attacker.nombre} no tiene una Habilidad que haga daño.
+                    </span>
+                  </span>
+                )
+              }
               return (
                 <button
                   key={item.id}
                   type="button"
                   className={`sim-mode${mode === item.id ? ' active' : ''}`}
                   aria-pressed={mode === item.id}
-                  disabled={missing}
+                  disabled={!available}
                   onClick={() => setMode(item.id)}
                 >
                   {item.label}
