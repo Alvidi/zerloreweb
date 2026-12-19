@@ -36,17 +36,19 @@ const squadAfter = (lost, lives, minis) => {
   })
 }
 
-/** "Caen 2 miniaturas. Queda 1 herida con 3 Vidas y 2 enteras." */
+/** "Mueren 2 miniaturas. De las 10 que quedan, una está herida con 1 Vida." */
 const squadSummary = (state, lives) => {
   const dead = state.filter((value) => value === 0).length
+  const alive = state.length - dead
   const hurt = state.find((value) => value > 0 && value < lives)
-  const whole = state.filter((value) => value === lives).length
-  if (dead === state.length) return 'Caen todas las miniaturas.'
-  const left = []
-  if (hurt) left.push(`1 herida con ${plural(hurt, 'Vida', 'Vidas')}`)
-  if (whole) left.push(`${whole} ${whole === 1 ? 'entera' : 'enteras'}`)
-  const fallen = dead ? `${dead === 1 ? 'Cae' : 'Caen'} ${plural(dead, 'miniatura', 'miniaturas')}. ` : 'No cae ninguna miniatura. '
-  return `${fallen}${left.length === 1 && (hurt ? 1 : whole) === 1 ? 'Queda' : 'Quedan'} ${left.join(' y ')}.`
+  if (!alive) return 'Mueren todas las miniaturas.'
+  const wound = hurt ? `herida con ${plural(hurt, 'Vida', 'Vidas')}` : ''
+  if (!dead) return hurt ? `No muere ninguna miniatura. Una queda ${wound}.` : 'No muere ninguna miniatura.'
+  const fallen = dead === 1 ? 'Muere 1 miniatura.' : `Mueren ${dead} miniaturas.`
+  if (alive === 1) return `${fallen} La que queda está ${hurt ? wound : 'intacta'}.`
+  return hurt
+    ? `${fallen} De las ${alive} que quedan, una está ${wound}.`
+    : `${fallen} Las ${alive} que quedan están intactas.`
 }
 
 const maxMinis = (unidad) => Number(unidad?.perfil?.escuadra) || 1
