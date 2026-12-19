@@ -741,10 +741,52 @@
   transform: scale(0.82);
 }
 
-/* Defensa: azul acero si bloquea, rojo si entra. */
-.sim-die-block .sim-die-face {
+/* Defensa: azul si bloquea; el 6, con aura, porque también para un crítico. */
+.sim-die-block .sim-die-face,
+.sim-die-block-six .sim-die-face {
   fill: #2f6fb3;
   stroke: #a9d3ff;
+}
+
+.sim-die-block-six .sim-die-face {
+  stroke: #ffd27a;
+}
+
+.sim-die-block-six {
+  filter: drop-shadow(0 0 7px rgba(255, 210, 122, 0.9));
+}
+
+.sim-die-block-six .sim-die-pip {
+  fill: #fff;
+}
+
+/* Dado que no cuenta: se encoge y deja su hueco. */
+.sim-die {
+  transition: width 0.4s ease, margin 0.4s ease, opacity 0.3s ease, transform 0.4s ease;
+}
+
+.sim-die.is-out {
+  width: 0;
+  margin-left: -8px;
+  opacity: 0;
+  transform: scale(0.2);
+  pointer-events: none;
+}
+
+/* Impacto parado por la defensa: apagado y tachado. */
+.sim-die.is-cancelled {
+  opacity: 0.38;
+  filter: grayscale(0.7);
+}
+
+.sim-die.is-cancelled::after {
+  content: "";
+  position: absolute;
+  inset: 46% -3px auto;
+  height: 3px;
+  border-radius: 2px;
+  background: #a9d3ff;
+  transform: rotate(-35deg);
 }
 
 .sim-die-block .sim-die-pip,
@@ -905,6 +947,7 @@
   .sim-result,
   .sim-life-ghost {
     animation: none;
+    transition: none;
   }
 
   .sim-life-left {

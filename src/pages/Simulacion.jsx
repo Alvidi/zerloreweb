@@ -85,10 +85,10 @@ const PIPS = {
   6: [[28, 26], [72, 26], [28, 50], [72, 50], [28, 74], [72, 74]],
 }
 
-function Die({ value, tone, rolling, index = 0, badge, title }) {
+function Die({ value, tone, rolling, index = 0, badge, title, out = false, cancelled = false }) {
   return (
     <span
-      className={`sim-die sim-die-${tone}${rolling ? ' is-rolling' : ''}`}
+      className={`sim-die sim-die-${tone}${rolling ? ' is-rolling' : ''}${out ? ' is-out' : ''}${cancelled ? ' is-cancelled' : ''}`}
       style={{ '--i': index }}
       title={title}
     >
@@ -113,10 +113,14 @@ const attackDieProps = (entry) => {
 }
 
 const defenseDieProps = (entry) => {
-  if (entry.unblockable) return { tone: 'wound', title: 'Golpe crítico: no se puede bloquear' }
-  if (entry.blocked) return { tone: 'block', title: `${entry.value}: bloqueado${entry.crit ? ' (crítico, necesitaba 6)' : ''}` }
-  return { tone: 'wound', title: `${entry.value}: no bloquea${entry.crit ? ' (crítico, necesitaba 6)' : ''}` }
+  if (entry.six) return { tone: 'block-six', title: '6: bloquea, también un crítico' }
+  if (entry.success) return { tone: 'block', title: `${entry.value}: bloquea` }
+  return { tone: 'miss', title: `${entry.value}: no bloquea` }
 }
+
+// Pasos de la animación, en orden.
+const PHASES = ['attackRoll', 'attackShown', 'attackKeep', 'defenseRoll', 'defenseShown', 'defenseKeep', 'match', 'done']
+const reached = (phase, step) => PHASES.indexOf(phase) >= PHASES.indexOf(step)
 
 // ─── Panel de unidad ──────────────────────────────────────────────────────
 function UnitPicker({ side, unidad, minis, onUnit, onMinis, children }) {
@@ -263,14 +267,26 @@ function Simulacion() {
     clearTimers()
     const result = resolve(Math.random)
     const fast = prefersReducedMotion()
-    const roll = fast ? 0 : 800
-    const read = fast ? 0 : 650
-    const hasAttackRoll = result.kind === 'weapon' ? result.attackDice.some((entry) => entry.value !== null) : result.kind === 'lostLives'
-    const hasDefense = result.defenseDice.some((entry) => !entry.unblockable)
+    const roll = fast ? 0 : 800     // dados en el aire
+    const read = fast ? 0 : 750     // tiempo para leer la tirada
+    const keep = fast ? 0 : 500     // se retiran los que no cuentan
     const steps = []
-    if (hasAttackRoll) steps.push(['attackRoll', roll], ['attackShown', hasDefense ? read : read / 2])
-    if (hasDefense) steps.push(['defenseRoll', roll], ['defenseShown', read / 2])
-    steps.push(['done', 0])
+    if (result.kind === 'lostLives') {
+      steps.push(['attackRoll', roll], ['done', 0])
+    } else {
+      if (result.attackDice.some((entry) => entry.value !== null)) {
+        steps.push(['attackRoll', roll], ['attackShown', read])
+        if (result.attackDice.some((entry) => !entry.hit || entry.discarded)) steps.push(['attackKeep', keep])
+      }
+      if (result.hits) {
+        if (result.defenseDice.length) {
+          steps.push(['defenseRoll', roll], ['defenseShown', read])
+          if (result.defenseDice.some((entry) => !entry.success)) steps.push(['defenseKeep', keep])
+        }
+        steps.push(['match', read])
+      }
+      steps.push(['done', 0])
+    }
 
     rolls.current += 1
     const stamp = rolls.current
@@ -323,18 +339,14 @@ function Simulacion() {
   const bars = preview ? preview.distribution.slice(0, preview.distribution.findLastIndex((value) => value >= 0.005) + 1) : []
   const peak = Math.max(...bars, 0.0001)
 
-  // Cada dado de ataque con su dado de defensa: la defensa se tira en el orden de los impactos.
-  const pairs = []
-  if (result && result.kind !== 'lostLives') {
-    let hitIndex = 0
-    result.attackDice.forEach((attack) => {
-      const isHit = attack.hit && !attack.discarded
-      pairs.push({ attack, defense: isHit ? result.defenseDice[hitIndex] : null })
-      if (isHit) hitIndex += 1
-    })
-  }
-  const defenseVisible = !['attackRoll', 'attackShown'].includes(phase)
-  const defenseShown = defenseVisible && phase !== 'defenseRoll'
+  // Emparejado final: cada impacto con el dado de defensa que lo para, si lo hay.
+  // Primero los críticos y, dentro de cada grupo, los que quedan parados.
+  const columns = result && result.kind !== 'lostLives'
+    ? result.outcome
+      .map((hit) => ({ ...hit, defense: hit.blockedBy === null ? null : result.defenseDice[hit.blockedBy] }))
+      .sort((a, b) => (Number(b.crit) - Number(a.crit)) || (Number(Boolean(b.defense)) - Number(Boolean(a.defense))))
+    : []
+  const matched = reached(phase, 'match')
   const modeUnavailable = mode !== 'habilidad' && !weapon
   const abilityHasNoDamage = mode === 'habilidad' && !abilityDamage
 
@@ -374,21 +386,22 @@ function Simulacion() {
                 <div><dt>Precisión</dt><dd>{weapon.precision}</dd></div>
               </dl>
               {weapon.habilidades_arma.length ? (
-                <ul className={`sim-abilities${useAbilities ? '' : ' is-off'}`}>
+                <ul className={`sim-abilities${ids.size ? '' : ' is-off'}`}>
                   {weapon.habilidades_arma.map((name) => (
                     <li key={name}><strong>{name}.</strong> {getAbilityDescription(name)}</li>
                   ))}
                 </ul>
               ) : <p className="sim-row-note">Esta arma no tiene habilidades.</p>}
 
-              {weapon.habilidades_arma.length ? (
+              {/* Con Pesada o Disparo certero basta su propia casilla: otra más sería repetir. */}
+              {weapon.habilidades_arma.some((name) => ![W.heavy, W.preciseShot].includes(getWeaponAbilityId(name))) ? (
                 <Toggle checked={useAbilities} onChange={setUseAbilities}>Aplicar las habilidades del arma</Toggle>
               ) : null}
               {weapon.habilidades_arma.some((name) => getWeaponAbilityId(name) === W.heavy) ? (
-                <Toggle checked={stationary} onChange={setStationary} disabled={!useAbilities}>No se ha movido en esta activación</Toggle>
+                <Toggle checked={stationary} onChange={setStationary}>No se ha movido en esta activación</Toggle>
               ) : null}
               {weapon.habilidades_arma.some((name) => getWeaponAbilityId(name) === W.preciseShot) ? (
-                <Toggle checked={halfRange} onChange={setHalfRange} disabled={!useAbilities}>El objetivo está a la mitad del alcance o menos</Toggle>
+                <Toggle checked={halfRange} onChange={setHalfRange}>El objetivo está a la mitad del alcance o menos</Toggle>
               ) : null}
             </div>
           ) : null}
@@ -499,30 +512,90 @@ function Simulacion() {
               {phase !== 'attackRoll' ? <p className="sim-roll-summary">Sin tirada de Defensa: quita {plural(result.wounds, 'Vida', 'Vidas')}.</p> : null}
             </div>
           ) : (
-            <div className="sim-roll">
-              <p className="sim-roll-title">
-                {attacker.nombre} ataca a {defender.nombre}
-                <small>Arriba, el ataque. Debajo, la defensa contra ese impacto.</small>
-              </p>
-              {/* Cada columna es un dado de ataque y, si impacta, el dado con que se defiende. */}
-              <div className="sim-pairs">
-                {pairs.map(({ attack, defense }, index) => (
-                  <div className="sim-pair" key={index}>
-                    <Die value={attack.value} rolling={phase === 'attackRoll' && attack.value !== null} index={index} {...attackDieProps(attack)} />
-                    {defense && defenseVisible
-                      ? <Die value={defense.value} rolling={phase === 'defenseRoll' && !defense.unblockable} index={index} {...defenseDieProps(defense)} />
-                      : <span className="sim-pair-empty" aria-hidden="true" />}
+            <>
+              {!matched ? (
+                <div className="sim-roll">
+                  <p className="sim-roll-title">
+                    Ataque de {attacker.nombre}
+                    <small>{mode === 'habilidad' ? attacker.habilidad : direct ? 'impacta siempre' : `impacta con ${weapon.precision}`}</small>
+                  </p>
+                  <div className="sim-dice">
+                    {result.attackDice.map((entry, index) => (
+                      <Die
+                        key={index}
+                        value={entry.value}
+                        rolling={phase === 'attackRoll' && entry.value !== null}
+                        out={reached(phase, 'attackKeep') && (!entry.hit || entry.discarded)}
+                        index={index}
+                        {...attackDieProps(entry)}
+                      />
+                    ))}
                   </div>
-                ))}
-              </div>
-              {phase !== 'attackRoll' ? (
-                <p className="sim-roll-summary">
-                  {result.hits ? plural(result.hits, 'impacto', 'impactos') : 'Ningún impacto'}
-                  {result.crits ? ` (${plural(result.crits, 'crítico', 'críticos')}, en rojo: solo se ${result.crits === 1 ? 'para' : 'paran'} con un 6)` : ''}.
-                  {defenseShown && result.hits ? ` La defensa bloquea ${result.defenseDice.filter((entry) => entry.blocked).length}.` : ''}
-                </p>
+                  {phase !== 'attackRoll' ? (
+                    <p className="sim-roll-summary">
+                      {result.hits ? plural(result.hits, 'impacto', 'impactos') : 'Ningún impacto'}
+                      {result.crits ? `, ${plural(result.crits, 'crítico', 'críticos')}` : ''}.
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
-            </div>
+
+              {!matched && reached(phase, 'defenseRoll') ? (
+                <div className="sim-roll">
+                  <p className="sim-roll-title">
+                    Defensa de {defender.nombre}
+                    <small>bloquea con {result.defenseTarget}+</small>
+                  </p>
+                  <div className="sim-dice">
+                    {result.defenseDice.map((entry, index) => (
+                      <Die
+                        key={index}
+                        value={entry.value}
+                        rolling={phase === 'defenseRoll'}
+                        out={reached(phase, 'defenseKeep') && !entry.success}
+                        index={index}
+                        {...defenseDieProps(entry)}
+                      />
+                    ))}
+                  </div>
+                  {phase !== 'defenseRoll' ? (
+                    <p className="sim-roll-summary">
+                      {plural(result.defenseDice.filter((entry) => entry.success).length, 'bloqueo', 'bloqueos')}.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {matched ? (
+                <div className="sim-roll">
+                  <p className="sim-roll-title">
+                    Resultado
+                    <small>Arriba, cada impacto. Debajo, el dado que lo para.</small>
+                  </p>
+                  <div className="sim-pairs">
+                    {columns.map((column, index) => (
+                      <div className="sim-pair" key={index}>
+                        <Die
+                          value={column.value}
+                          index={index}
+                          tone={column.crit ? 'crit' : 'hit'}
+                          cancelled={Boolean(column.defense)}
+                          title={column.crit ? 'Crítico' : 'Impacto'}
+                        />
+                        {column.defense
+                          ? <Die value={column.defense.value} index={index} {...defenseDieProps(column.defense)} />
+                          : <span className="sim-pair-empty" aria-hidden="true" />}
+                      </div>
+                    ))}
+                  </div>
+                  <p className="sim-roll-summary">
+                    {result.blocked ? `La defensa para ${result.blocked} de ${plural(result.hits, 'impacto', 'impactos')}.` : 'La defensa no para ninguno.'}
+                    {result.crits ? ' Un crítico solo se para con un 6.' : ''}
+                    {columns.some((column) => column.unblockable) ? ' Golpe crítico: sus críticos no se pueden parar.' : ''}
+                  </p>
+                </div>
+              ) : null}
+            </>
           )}
 
           {finished ? (

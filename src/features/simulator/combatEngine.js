@@ -82,15 +82,37 @@ export const defenseTarget = ({ defense, cover = false, roles = [], piercing = f
 }
 
 /**
- * Tira la Defensa de una lista de impactos. Un crítico solo se bloquea con un
- * 6, sea cual sea la Defensa; si el arma tiene Golpe crítico, ni con un 6.
+ * Tira la Defensa: un dado por cada impacto, todos a la vez, y después se
+ * reparten como en la mesa. Un 6 puede parar un crítico; los demás éxitos solo
+ * paran impactos normales. Los 6 que sobran también paran impactos normales.
+ * Un impacto de Golpe crítico no se puede bloquear y no da dado.
+ *
+ * Devuelve los dados en el orden en que salieron y, para cada impacto, el dado
+ * que lo para (`blockedBy`, índice en `dice`) o null si entra.
  */
-const rollDefense = (hits, target, rng) => hits.map((hit) => {
-  if (hit.unblockable) return { value: null, crit: true, unblockable: true, need: null, blocked: false }
-  const value = die(rng)
-  const need = hit.crit ? 6 : target
-  return { value, crit: hit.crit, unblockable: false, need, blocked: value >= need }
-})
+const rollDefense = (hits, target, rng) => {
+  const blockable = hits.filter((hit) => !hit.unblockable)
+  const dice = blockable.map(() => {
+    const value = die(rng)
+    return { value, success: value >= target, six: value === 6, used: false }
+  })
+
+  const outcome = hits.map((hit) => ({ value: hit.value ?? null, crit: hit.crit, unblockable: Boolean(hit.unblockable), blockedBy: null }))
+  const take = (wanted) => {
+    const index = dice.findIndex((entry) => !entry.used && wanted(entry))
+    if (index >= 0) dice[index].used = true
+    return index >= 0 ? index : null
+  }
+  // Primero los críticos, que solo admiten un 6; después los normales, gastando
+  // antes los éxitos que no son 6.
+  outcome.filter((hit) => hit.crit && !hit.unblockable).forEach((hit) => { hit.blockedBy = take((entry) => entry.six) })
+  outcome.filter((hit) => !hit.crit).forEach((hit) => {
+    hit.blockedBy = take((entry) => entry.success && !entry.six) ?? take((entry) => entry.success)
+  })
+
+  const blocked = outcome.filter((hit) => hit.blockedBy !== null).length
+  return { dice, outcome, blocked, wounds: hits.length - blocked }
+}
 
 /** Reparte las Vidas perdidas entre las miniaturas: se elimina una antes de pasar a la siguiente. */
 export const applyWounds = (wounds, defender) => {
@@ -155,7 +177,7 @@ export const resolveWeaponAttack = ({ attacker, defender, options = {} }, rng = 
 
   const hits = attackDice
     .filter((entry) => entry.hit && !entry.discarded)
-    .map((entry) => ({ crit: entry.crit, unblockable: entry.crit && ids.has(W.criticalHit) }))
+    .map((entry) => ({ value: entry.value, crit: entry.crit, unblockable: entry.crit && ids.has(W.criticalHit) }))
 
   const target = defenseTarget({
     defense: defender.defense,
@@ -164,8 +186,8 @@ export const resolveWeaponAttack = ({ attacker, defender, options = {} }, rng = 
     piercing: ids.has(W.piercing),
     ignoresCover: ids.has(W.sure),
   })
-  const defenseDice = rollDefense(hits, target, rng)
-  const wounds = defenseDice.filter((entry) => !entry.blocked).length
+  const defense = rollDefense(hits, target, rng)
+  const wounds = defense.wounds
 
   return {
     kind: 'weapon',
@@ -175,7 +197,9 @@ export const resolveWeaponAttack = ({ attacker, defender, options = {} }, rng = 
     hits: hits.length,
     crits: hits.filter((hit) => hit.crit).length,
     defenseTarget: target,
-    defenseDice,
+    defenseDice: defense.dice,
+    outcome: defense.outcome,
+    blocked: defense.blocked,
     wounds,
     ...applyWounds(wounds, defender),
   }
@@ -244,15 +268,17 @@ export const resolveAbility = ({ attacker, defender, damage, options = {} }, rng
   if (damage.type === 'directHits') {
     const hits = Array.from({ length: damage.amount * times }, () => ({ crit: false, unblockable: false }))
     const target = defenseTarget({ defense: defender.defense, cover, roles: defender.roles })
-    const defenseDice = rollDefense(hits, target, rng)
-    const wounds = defenseDice.filter((entry) => !entry.blocked).length
+    const defense = rollDefense(hits, target, rng)
+    const wounds = defense.wounds
     return {
       kind: 'directHits',
       attackDice: hits.map(() => ({ value: null, hit: true, crit: false, source: 'base', discarded: false })),
       hits: hits.length,
       crits: 0,
       defenseTarget: target,
-      defenseDice,
+      defenseDice: defense.dice,
+      outcome: defense.outcome,
+      blocked: defense.blocked,
       wounds,
       selfLoss: 0,
       ...applyWounds(wounds, defender),
@@ -276,6 +302,8 @@ export const resolveAbility = ({ attacker, defender, damage, options = {} }, rng
     crits: 0,
     defenseTarget: null,
     defenseDice: [],
+    outcome: [],
+    blocked: 0,
     wounds,
     selfLoss,
     ...applyWounds(wounds, defender),
