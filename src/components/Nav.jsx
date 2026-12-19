@@ -47,6 +47,7 @@ function Nav() {
         <NavLink to="/" end>{t('nav.home')}</NavLink>
         <NavLink to="/reglamento">{t('nav.rules')}</NavLink>
         <NavLink to="/generador">{t('nav.generator')}</NavLink>
+        <NavLink to="/simulacion">{t('nav.simulator')}</NavLink>
         {socialLinks.map((social) => (
           <a
             key={social.key}
@@ -86,6 +87,7 @@ function Nav() {
           <NavLink to="/" end onClick={closeMobileMenu}>{t('nav.home')}</NavLink>
           <NavLink to="/reglamento" onClick={closeMobileMenu}>{t('nav.rules')}</NavLink>
           <NavLink to="/generador" onClick={closeMobileMenu}>{t('nav.generator')}</NavLink>
+          <NavLink to="/simulacion" onClick={closeMobileMenu}>{t('nav.simulator')}</NavLink>
           {socialLinks.map((social) => (
             <a
               key={social.key}

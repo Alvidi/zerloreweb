@@ -4,6 +4,7 @@ export const translations = {
       home: 'Home',
       rules: 'Reglamento',
       generator: 'Ejércitos',
+      simulator: 'Simulación',
       discord: 'Discord',
       youtube: 'YouTube',
       instagram: 'Instagram',

@@ -31,6 +31,14 @@ export const SEO_BY_LANG = {
         'Consulta Héroes, unidades y sus fichas listas para descargar en ZeroLore.',
       pageType: 'WebApplication',
     },
+    '/simulacion': {
+      title: 'Simulación | ZeroLore',
+      description:
+        'Simula un ataque de ZeroLore: elige atacante, defensor y arma, mira lo que cabe esperar y tira los dados.',
+      summary:
+        'Prueba ataques entre unidades y Héroes de ZeroLore con previsión de daño y dados animados.',
+      pageType: 'WebApplication',
+    },
     '/derechos-de-autor': {
       title: 'Derechos de autor | ZeroLore',
       description:
@@ -42,7 +50,7 @@ export const SEO_BY_LANG = {
   },
 }
 
-export const ROUTE_PATHS = ['/', '/reglamento', '/generador', '/derechos-de-autor']
+export const ROUTE_PATHS = ['/', '/reglamento', '/generador', '/simulacion', '/derechos-de-autor']
 
 export const LOCALE_BY_LANG = {
   es: 'es_ES',

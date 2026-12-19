@@ -1,0 +1,855 @@
+/* ─── Simulación ──────────────────────────────────────────────────────────
+   Dos unidades frente a frente y, en medio, la previsión del ataque.
+   Cada panel toma el color de su tipo de unidad (--sim-tone). */
+
+.section.simulator-page {
+  padding-top: 32px;
+}
+
+.simulator-page .section-head {
+  margin-bottom: 28px;
+}
+
+.simulator-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sim-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* ─── Panel de unidad ─────────────────────────────────────────────────── */
+.sim-panel {
+  --sim-tone: var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--sim-tone) 45%, var(--line));
+  border-top: 3px solid var(--sim-tone);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--sim-tone) 13%, transparent), transparent 130px),
+    rgba(12, 12, 18, 0.72);
+}
+
+.sim-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sim-panel-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.sim-panel-icon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+
+.sim-panel-side {
+  margin: 0 0 4px;
+  color: var(--sim-tone);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.sim-select {
+  display: block;
+}
+
+.sim-select select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23d7c69a' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center / 12px,
+    rgba(8, 8, 12, 0.85);
+  color: var(--text-main);
+  font-family: 'Cinzel', serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  appearance: none;
+  cursor: pointer;
+}
+
+.sim-select select:focus-visible,
+.sim-mode:focus-visible,
+.sim-stepper button:focus-visible,
+.sim-swap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sim-select option,
+.sim-select optgroup {
+  background: #14151c;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.sim-stats,
+.sim-weapon-stats,
+.sim-forecast-stats {
+  display: grid;
+  margin: 0;
+}
+
+.sim-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.sim-stats > div {
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.sim-stats > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.sim-stats dt,
+.sim-weapon-stats dt,
+.sim-forecast-stats dt {
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sim-stats dd,
+.sim-weapon-stats dd {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+}
+
+.sim-stats dd small {
+  color: var(--text-muted);
+  font-size: 0.62em;
+}
+
+.sim-stats dd.sim-stat-text {
+  padding-top: 5px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sim-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+}
+
+.sim-row-label {
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sim-row-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.sim-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sim-stepper button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sim-stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sim-stepper output {
+  min-width: 1.6em;
+  font-family: 'Cinzel', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+
+.sim-stepper small {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+/* ─── Con qué ataca ───────────────────────────────────────────────────── */
+.sim-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sim-mode {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(12, 12, 18, 0.5);
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sim-mode.active {
+  border-color: var(--sim-tone);
+  background: color-mix(in srgb, var(--sim-tone) 20%, transparent);
+  color: var(--text-main);
+  box-shadow: inset 0 -2px 0 var(--sim-tone);
+}
+
+.sim-mode:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sim-weapon {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-weapon-stats {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.sim-weapon-stats > div {
+  padding: 8px 4px;
+}
+
+.sim-weapon-stats > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.sim-abilities,
+.sim-notes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #d9dce4;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.sim-abilities strong {
+  color: var(--accent);
+}
+
+.sim-abilities.is-off {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.sim-notes li {
+  padding-left: 14px;
+  border-left: 2px solid var(--sim-tone);
+  color: var(--text-muted);
+}
+
+.sim-ability-name {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.sim-ability-text {
+  margin: 0;
+  color: #d9dce4;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.sim-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed rgba(200, 170, 104, 0.55);
+  border-radius: 6px;
+  background: rgba(200, 170, 104, 0.08);
+  color: var(--accent);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.sim-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  color: #d9dce4;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.sim-toggle input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.sim-toggle.is-disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* ─── Vidas del defensor ──────────────────────────────────────────────── */
+.sim-life {
+  display: grid;
+  gap: 8px;
+}
+
+.sim-life-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sim-life-head strong {
+  color: var(--text-main);
+  font-family: 'Cinzel', serif;
+  font-size: 1.7rem;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
+}
+
+.sim-life-head small {
+  color: var(--text-muted);
+  font-size: 0.6em;
+}
+
+.sim-life-bar {
+  position: relative;
+  height: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  background: #1a0d0f;
+}
+
+.sim-life-left {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #a8e06c, #4f9d3a);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Lo que se espera perder, marcado sobre la barra antes de tirar. */
+.sim-life-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 92, 92, 0.95) 0 5px, rgba(120, 20, 20, 0.95) 5px 10px);
+  animation: sim-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes sim-pulse {
+  50% { opacity: 0.45; }
+}
+
+/* ─── Previsión ───────────────────────────────────────────────────────── */
+.sim-forecast {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 14px;
+  border: 1px solid rgba(200, 170, 104, 0.55);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(200, 170, 104, 0.16), rgba(200, 170, 104, 0.03) 60%),
+    rgba(8, 8, 12, 0.85);
+  text-align: center;
+}
+
+.sim-swap {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(200, 170, 104, 0.6);
+  border-radius: 50%;
+  background: rgba(8, 8, 12, 0.9);
+  color: var(--accent);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sim-forecast-title {
+  margin: 4px 0 0;
+  color: var(--accent);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.sim-forecast-main strong {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 0 22px rgba(200, 170, 104, 0.4);
+}
+
+.sim-forecast-main span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.sim-forecast-stats {
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin-top: 4px;
+  border-block: 1px solid rgba(200, 170, 104, 0.3);
+}
+
+.sim-forecast-stats > div {
+  padding: 8px 4px;
+}
+
+.sim-forecast-stats > div + div {
+  border-left: 1px solid rgba(200, 170, 104, 0.3);
+}
+
+.sim-forecast-stats dd {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums;
+}
+
+.sim-forecast-line {
+  margin: 0;
+  color: #d9dce4;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.sim-forecast-empty {
+  margin: auto 0;
+  color: var(--text-muted);
+}
+
+.sim-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 74px;
+  margin-top: 8px;
+}
+
+.sim-bar {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 22px;
+  height: 100%;
+}
+
+.sim-bar i {
+  display: block;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #f0dfae, #a3864e);
+}
+
+.sim-bar b {
+  padding-top: 2px;
+  color: var(--text-muted);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.sim-forecast-caption {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+/* ─── Botón y escenario ───────────────────────────────────────────────── */
+.sim-action {
+  display: flex;
+  justify-content: center;
+  margin: 22px 0 6px;
+}
+
+.sim-attack {
+  min-width: min(320px, 100%);
+  min-height: 54px;
+  font-family: 'Cinzel', serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+}
+
+.sim-attack:disabled {
+  opacity: 0.55;
+  transform: none;
+  cursor: default;
+  filter: saturate(0.6);
+}
+
+.sim-stage {
+  scroll-margin-block: 16px;
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at top, rgba(40, 46, 66, 0.55), rgba(8, 8, 12, 0.9) 70%);
+}
+
+.sim-roll-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sim-roll-title small {
+  color: var(--text-muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.sim-roll-summary {
+  margin: 10px 0 0;
+  color: #d9dce4;
+  font-size: 0.92rem;
+}
+
+.sim-dice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 46px;
+}
+
+.sim-die {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  animation: sim-land 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+.sim-die svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sim-die-face {
+  fill: #f1ead9;
+  stroke: #8f7a4a;
+  stroke-width: 4;
+}
+
+.sim-die-pip {
+  fill: #17130d;
+}
+
+.sim-die-mark {
+  fill: #17130d;
+  stroke: #17130d;
+  stroke-width: 0;
+}
+
+/* Impacto: marfil con borde dorado. */
+.sim-die-hit .sim-die-face {
+  stroke: #d7c69a;
+}
+
+/* Crítico: rojo, con brillo. */
+.sim-die-crit .sim-die-face {
+  fill: #c62828;
+  stroke: #ffd27a;
+}
+
+.sim-die-crit .sim-die-pip {
+  fill: #fff4d6;
+}
+
+.sim-die-crit {
+  filter: drop-shadow(0 0 7px rgba(255, 120, 80, 0.85));
+}
+
+/* Fallo: apagado. */
+.sim-die-miss .sim-die-face,
+.sim-die-discarded .sim-die-face {
+  fill: #2a2c36;
+  stroke: #454857;
+}
+
+.sim-die-miss .sim-die-pip,
+.sim-die-discarded .sim-die-pip {
+  fill: #7d8192;
+}
+
+.sim-die-discarded {
+  opacity: 0.55;
+  transform: scale(0.82);
+}
+
+/* Defensa: azul acero si bloquea, rojo si entra. */
+.sim-die-block .sim-die-face {
+  fill: #2f6fb3;
+  stroke: #a9d3ff;
+}
+
+.sim-die-block .sim-die-pip,
+.sim-die-wound .sim-die-pip,
+.sim-die-wound .sim-die-mark {
+  fill: #fff;
+}
+
+.sim-die-wound .sim-die-face {
+  fill: #7a1418;
+  stroke: #ff8a80;
+}
+
+.sim-die-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #17130d;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Dado en el aire: gira y bota sin enseñar el resultado. */
+.sim-die.is-rolling {
+  animation: sim-tumble 0.42s linear infinite;
+  animation-delay: calc(var(--i) * -70ms);
+  filter: none;
+  opacity: 1;
+}
+
+.sim-die.is-rolling .sim-die-face {
+  fill: #f1ead9;
+  stroke: #8f7a4a;
+}
+
+.sim-die.is-rolling .sim-die-mark {
+  fill: none;
+  stroke: #8f7a4a;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+@keyframes sim-tumble {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-9px) rotate(90deg); }
+  50% { transform: translateY(0) rotate(180deg); }
+  75% { transform: translateY(-5px) rotate(270deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+
+@keyframes sim-land {
+  from { opacity: 0; transform: translateY(-14px) scale(1.25) rotate(-12deg); }
+}
+
+.sim-result {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  text-align: center;
+  animation: sim-land 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.sim-result strong {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+.sim-result span {
+  color: #d9dce4;
+  font-size: 0.95rem;
+}
+
+.sim-result.is-hit {
+  border-color: rgba(255, 138, 128, 0.6);
+  background: rgba(122, 20, 24, 0.35);
+}
+
+.sim-result.is-hit strong {
+  color: #ff9d94;
+}
+
+.sim-result.is-kill {
+  border-color: #ffd27a;
+  background: linear-gradient(180deg, rgba(198, 40, 40, 0.55), rgba(122, 20, 24, 0.4));
+}
+
+.sim-result.is-kill strong {
+  color: #ffd27a;
+}
+
+.sim-result.is-miss {
+  background: rgba(47, 111, 179, 0.18);
+  border-color: rgba(169, 211, 255, 0.45);
+}
+
+.sim-result.is-miss strong {
+  color: #a9d3ff;
+}
+
+.sim-footnote {
+  margin: 22px 0 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ─── Pantallas estrechas: todo en una columna ────────────────────────── */
+@media (max-width: 900px) {
+  .sim-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Atacante, defensor y, debajo, la previsión junto al botón. */
+  .sim-forecast {
+    order: 3;
+  }
+
+  .sim-swap {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sim-panel {
+    padding: 14px;
+  }
+
+  .sim-die {
+    width: 38px;
+    height: 38px;
+  }
+
+  .sim-stage {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-die,
+  .sim-die.is-rolling,
+  .sim-result,
+  .sim-life-ghost {
+    animation: none;
+  }
+
+  .sim-life-left {
+    transition: none;
+  }
+}
