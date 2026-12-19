@@ -648,14 +648,24 @@
   font-size: 0.92rem;
 }
 
-.sim-dice-group + .sim-dice-group {
-  margin-top: 12px;
+/* Ataque arriba y, debajo de cada impacto, su dado de defensa. */
+.sim-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 8px;
 }
 
-.sim-dice-label {
-  margin: 0 0 6px;
-  color: var(--text-muted);
-  font-size: 0.84rem;
+.sim-pair {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+.sim-pair-empty {
+  display: block;
+  width: 46px;
+  height: 46px;
 }
 
 .sim-dice {
@@ -878,7 +888,8 @@
     padding: 14px;
   }
 
-  .sim-die {
+  .sim-die,
+  .sim-pair-empty {
     width: 38px;
     height: 38px;
   }

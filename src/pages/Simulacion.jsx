@@ -323,7 +323,18 @@ function Simulacion() {
   const bars = preview ? preview.distribution.slice(0, preview.distribution.findLastIndex((value) => value >= 0.005) + 1) : []
   const peak = Math.max(...bars, 0.0001)
 
-  const unblockable = Boolean(result?.defenseDice.some((entry) => entry.unblockable))
+  // Cada dado de ataque con su dado de defensa: la defensa se tira en el orden de los impactos.
+  const pairs = []
+  if (result && result.kind !== 'lostLives') {
+    let hitIndex = 0
+    result.attackDice.forEach((attack) => {
+      const isHit = attack.hit && !attack.discarded
+      pairs.push({ attack, defense: isHit ? result.defenseDice[hitIndex] : null })
+      if (isHit) hitIndex += 1
+    })
+  }
+  const defenseVisible = !['attackRoll', 'attackShown'].includes(phase)
+  const defenseShown = defenseVisible && phase !== 'defenseRoll'
   const modeUnavailable = mode !== 'habilidad' && !weapon
   const abilityHasNoDamage = mode === 'habilidad' && !abilityDamage
 
@@ -488,50 +499,30 @@ function Simulacion() {
               {phase !== 'attackRoll' ? <p className="sim-roll-summary">Sin tirada de Defensa: quita {plural(result.wounds, 'Vida', 'Vidas')}.</p> : null}
             </div>
           ) : (
-            <>
-              <div className="sim-roll">
-                <p className="sim-roll-title">
-                  Ataque de {attacker.nombre}
-                  <small>{mode === 'habilidad' ? attacker.habilidad : direct ? 'impacta siempre' : `impacta con ${weapon.precision}`}</small>
-                </p>
-                <div className="sim-dice">
-                  {result.attackDice.map((entry, index) => (
-                    <Die key={index} value={entry.value} rolling={phase === 'attackRoll' && entry.value !== null} index={index} {...attackDieProps(entry)} />
-                  ))}
-                </div>
-                {phase !== 'attackRoll' ? (
-                  <p className="sim-roll-summary">
-                    {result.hits ? plural(result.hits, 'impacto', 'impactos') : 'Ningún impacto'}
-                    {result.crits ? `, ${plural(result.crits, 'crítico', 'críticos')}` : ''}.
-                  </p>
-                ) : null}
+            <div className="sim-roll">
+              <p className="sim-roll-title">
+                {attacker.nombre} ataca a {defender.nombre}
+                <small>Arriba, el ataque. Debajo, la defensa contra ese impacto.</small>
+              </p>
+              {/* Cada columna es un dado de ataque y, si impacta, el dado con que se defiende. */}
+              <div className="sim-pairs">
+                {pairs.map(({ attack, defense }, index) => (
+                  <div className="sim-pair" key={index}>
+                    <Die value={attack.value} rolling={phase === 'attackRoll' && attack.value !== null} index={index} {...attackDieProps(attack)} />
+                    {defense && defenseVisible
+                      ? <Die value={defense.value} rolling={phase === 'defenseRoll' && !defense.unblockable} index={index} {...defenseDieProps(defense)} />
+                      : <span className="sim-pair-empty" aria-hidden="true" />}
+                  </div>
+                ))}
               </div>
-
-              {result.hits && !['attackRoll', 'attackShown'].includes(phase) ? (
-                <div className="sim-roll">
-                  <p className="sim-roll-title">Defensa de {defender.nombre}</p>
-                  {/* Dos filas: los críticos se defienden aparte porque solo se paran con un 6. */}
-                  {[
-                    { key: 'crit', dice: result.defenseDice.filter((entry) => entry.crit), label: unblockable ? 'Contra críticos · Golpe crítico: no se pueden bloquear' : 'Contra críticos · solo bloquea con 6' },
-                    { key: 'normal', dice: result.defenseDice.filter((entry) => !entry.crit), label: `Contra impactos normales · bloquea con ${result.defenseTarget}+` },
-                  ].filter((group) => group.dice.length).map((group) => (
-                    <div className="sim-dice-group" key={group.key}>
-                      <p className="sim-dice-label">{group.label}</p>
-                      <div className="sim-dice">
-                        {group.dice.map((entry, index) => (
-                          <Die key={index} value={entry.value} rolling={phase === 'defenseRoll' && !entry.unblockable} index={index} {...defenseDieProps(entry)} />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                  {phase !== 'defenseRoll' ? (
-                    <p className="sim-roll-summary">
-                      Bloquea {result.defenseDice.filter((entry) => entry.blocked).length} de {result.defenseDice.length}.
-                    </p>
-                  ) : null}
-                </div>
+              {phase !== 'attackRoll' ? (
+                <p className="sim-roll-summary">
+                  {result.hits ? plural(result.hits, 'impacto', 'impactos') : 'Ningún impacto'}
+                  {result.crits ? ` (${plural(result.crits, 'crítico', 'críticos')}, en rojo: solo se ${result.crits === 1 ? 'para' : 'paran'} con un 6)` : ''}.
+                  {defenseShown && result.hits ? ` La defensa bloquea ${result.defenseDice.filter((entry) => entry.blocked).length}.` : ''}
+                </p>
               ) : null}
-            </>
+            </div>
           )}
 
           {finished ? (
