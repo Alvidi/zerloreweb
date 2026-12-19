@@ -642,6 +642,62 @@
   text-transform: none;
 }
 
+/* Cambios en la Defensa del objetivo: en rojo lo que le perjudica, en azul lo que le ayuda. */
+.sim-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.sim-mod {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+  animation: sim-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.sim-mod strong {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.sim-mod-bad {
+  border: 1px solid #ff8a80;
+  background: #7a1418;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 80, 60, 0.55);
+}
+
+.sim-mod-good {
+  border: 1px solid #a9d3ff;
+  background: #1f4f85;
+  color: #fff;
+}
+
+@keyframes sim-stamp {
+  0% { opacity: 0; transform: scale(1.8) rotate(-6deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(1deg); }
+  100% { transform: none; }
+}
+
+.sim-roll-title small.sim-defense-target.is-worse {
+  color: #ff9d94;
+  font-weight: 700;
+}
+
+.sim-roll-title small.sim-defense-target.is-better {
+  color: #a9d3ff;
+  font-weight: 700;
+}
+
 /* Lo que ha hecho cada habilidad del arma en esta tirada. */
 .sim-effects {
   display: grid;
@@ -959,6 +1015,7 @@
   .sim-die,
   .sim-die.is-rolling,
   .sim-result,
+  .sim-mod,
   .sim-life-ghost {
     animation: none;
     transition: none;

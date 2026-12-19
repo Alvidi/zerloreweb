@@ -365,12 +365,31 @@ function Simulacion() {
       if (ids.has(W.relentless)) effects.push(rerolled ? `Implacable: vuelve a tirar ${plural(rerolled, 'fallo', 'fallos')}.` : 'Implacable: no hay fallos que repetir.')
       if (ids.has(W.burst)) effects.push(burst ? `Ráfaga: ${plural(burst, 'dado más', 'dados más')} por los 6.` : 'Ráfaga: ningún 6, no añade dados.')
     }
-    if (ids.has(W.piercing)) effects.push(`Perforante: el objetivo bloquea con ${result.defenseTarget}+ en vez de ${defenseTarget({ defense: defenderProfile.defense, cover: options.cover, roles: defenderRoles, ignoresCover: ids.has(W.sure) })}+.`)
-    if (ids.has(W.sure) && options.cover) effects.push('Certera: ignora la cobertura.')
     if (ids.has(W.criticalHit)) effects.push('Golpe crítico: sus 6 no se pueden parar.')
   } else if (result) {
     attackSettled = true
   }
+
+  // Lo que le cambia la Defensa al objetivo en este ataque, para que se vea de un golpe.
+  const defenseMods = []
+  if (result && result.defenseTarget) {
+    const base = defenderProfile.defense
+    const piercing = result.kind === 'weapon' && ids.has(W.piercing)
+    const sure = result.kind === 'weapon' && ids.has(W.sure)
+    const covered = options.cover && !sure
+    const afterCover = defenseTarget({ defense: base, cover: covered, roles: defenderRoles })
+    if (options.cover && sure) defenseMods.push({ tone: 'bad', label: 'Certera', text: 'la cobertura no cuenta' })
+    if (covered && afterCover !== base) defenseMods.push({ tone: 'good', label: 'Cobertura', text: `${base}+ → ${afterCover}+` })
+    if (piercing && result.defenseTarget !== afterCover) defenseMods.push({ tone: 'bad', label: 'Perforante', text: `${afterCover}+ → ${result.defenseTarget}+` })
+  }
+  const defenseTone = defenseMods.some((mod) => mod.tone === 'bad') ? ' is-worse' : defenseMods.length ? ' is-better' : ''
+  const modChips = defenseMods.length ? (
+    <ul className="sim-mods">
+      {defenseMods.map((mod) => (
+        <li key={mod.label} className={`sim-mod sim-mod-${mod.tone}`}><strong>{mod.label}</strong> {mod.text}</li>
+      ))}
+    </ul>
+  ) : null
   const modeUnavailable = mode !== 'habilidad' && !weapon
   const abilityHasNoDamage = mode === 'habilidad' && !abilityDamage
 
@@ -577,8 +596,9 @@ function Simulacion() {
                 <div className="sim-roll">
                   <p className="sim-roll-title">
                     Defensa de {defender.nombre}
-                    <small>bloquea con {result.defenseTarget}+</small>
+                    <small className={`sim-defense-target${defenseTone}`}>bloquea con {result.defenseTarget}+</small>
                   </p>
+                  {modChips}
                   <div className="sim-dice">
                     {result.defenseDice.map((entry, index) => (
                       <Die
@@ -605,6 +625,7 @@ function Simulacion() {
                     Resultado
                     <small>Arriba, cada impacto. Debajo, el dado que lo para.</small>
                   </p>
+                  {modChips}
                   <div className="sim-pairs">
                     {columns.map((column, index) => (
                       <div className="sim-pair" key={index}>
