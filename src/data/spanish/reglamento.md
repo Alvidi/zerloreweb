@@ -358,7 +358,7 @@ Todo ataque, a distancia o cuerpo a cuerpo, se resuelve igual y siempre en este 
 4. **Defensa.** El defensor tira un dado por cada impacto. Cada resultado que iguale o supere su **Defensa**, con la cobertura y los demás modificadores aplicados *(ver Modificadores)*, bloquea ese impacto.
 5. **Quitar Vidas.** Cada impacto no bloqueado quita **1 Vida**.
 
-**Críticos.** Un **6** en un dado de ataque es un **crítico**: ese impacto solo se bloquea con un **6** en la tirada de Defensa, sea cual sea la Defensa del objetivo y sus modificadores.
+**Críticos.** Un **6** en un dado de ataque es un **crítico**: ese impacto solo se bloquea con un **6** en la tirada de Defensa, sea cual sea la Defensa del objetivo y sus modificadores. El defensor tira juntos todos sus dados de Defensa y después los reparte: un 6 puede bloquear un crítico o un impacto normal; los demás bloqueos, solo impactos normales.
 
 Cuando una unidad pierde todas sus Vidas, se retira del juego como destruida.
 

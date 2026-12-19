@@ -7,9 +7,10 @@ import { getAbilityDescription } from '../utils/abilities.js'
 import { splitRoles } from '../utils/roleAbilities.js'
 import { getWeaponAbilityId, WEAPON_ABILITY_IDS as W } from '../utils/weaponAbilities.js'
 import {
-  abilityAmountRange, attackDiceRange, canTakeCover, defenseTarget, forecast, parseTarget,
+  abilityAmountRange, attackDiceRange, canTakeCover, defenseTarget, forecast, livesPool, parseTarget,
   readAbilityDamage, resolveAbility, resolveWeaponAttack, weaponAbilityIds,
 } from '../features/simulator/combatEngine.js'
+import { attackerPassive, defenderPassive, diesWithTarget } from '../features/simulator/heroPassives.js'
 
 const MODES = [
   { id: 'disparo', label: 'Disparo' },
@@ -21,26 +22,14 @@ const num = (value, digits = 1) => value.toLocaleString('es-ES', { minimumFracti
 const pct = (value) => `${Math.round(value * 100)}%`
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
 
-/**
- * Cómo queda una escuadra tras perder Vidas: se elimina una miniatura antes de
- * pasar a la siguiente, así que como mucho queda una herida.
- * Devuelve las Vidas de cada miniatura (0 = eliminada).
- */
-const squadAfter = (lost, lives, minis) => {
-  const dead = Math.min(minis, Math.floor(lost / lives))
-  const wounded = dead < minis ? lost % lives : 0
-  return Array.from({ length: minis }, (_, index) => {
-    if (index < dead) return 0
-    if (index === dead && wounded) return lives - wounded
-    return lives
-  })
-}
+/** Vidas de cada miniatura de una escuadra: la herida primero, las demás enteras. */
+const squadLives = (minis, lives, woundedLives) =>
+  Array.from({ length: minis }, (_, index) => (index === 0 ? woundedLives : lives))
 
 /** "Mueren 2 miniaturas. De las 10 que quedan, una está herida con 1 Vida." */
-const squadSummary = (state, lives) => {
-  const dead = state.filter((value) => value === 0).length
-  const alive = state.length - dead
-  const hurt = state.find((value) => value > 0 && value < lives)
+const squadSummary = (dead, after, lives) => {
+  const alive = after.minis
+  const hurt = after.woundedLives < lives ? after.woundedLives : 0
   if (!alive) return 'Mueren todas las miniaturas.'
   const wound = hurt ? `herida con ${plural(hurt, 'Vida', 'Vidas')}` : ''
   if (!dead) return hurt ? `No muere ninguna miniatura. Una queda ${wound}.` : 'No muere ninguna miniatura.'
@@ -76,6 +65,15 @@ const forecastFor = (key, resolve) => {
     FORECASTS.set(key, forecast(resolve))
   }
   return FORECASTS.get(key)
+}
+
+/**
+ * Azar de la tirada que se ve: el generador del sistema, el mismo que usa el
+ * navegador para claves. La previsión usa otro, con semilla, para no bailar.
+ */
+const rollRng = () => {
+  if (typeof crypto === 'undefined' || !crypto.getRandomValues) return Math.random()
+  return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296
 }
 
 /** Los temporizadores de la animación se acortan si el usuario pide menos movimiento. */
@@ -120,21 +118,71 @@ const attackDieProps = (entry) => {
 }
 
 const defenseDieProps = (entry) => {
-  if (entry.six) return { tone: 'block-six', title: '6: bloquea, también un crítico' }
-  if (entry.success) return { tone: 'block', title: `${entry.value}: bloquea` }
-  return { tone: 'miss', title: `${entry.value}: no bloquea` }
+  const badge = entry.rerolledFrom ? '↻' : null
+  if (entry.six) return { tone: 'block-six', badge, title: '6: bloquea, también un crítico' }
+  if (entry.success) return { tone: 'block', badge, title: `${entry.value}: bloquea` }
+  return { tone: 'miss', badge, title: `${entry.value}: no bloquea` }
 }
 
 // Pasos de la animación, en orden.
 const PHASES = ['attackRoll', 'attackShown', 'extraRoll', 'extraShown', 'attackKeep', 'defenseRoll', 'defenseShown', 'defenseKeep', 'match', 'done']
 const reached = (phase, step) => PHASES.indexOf(phase) >= PHASES.indexOf(step)
 
-// ─── Panel de unidad ──────────────────────────────────────────────────────
-function UnitPicker({ side, unidad, minis, onUnit, onMinis, children }) {
-  const limit = maxMinis(unidad)
+// ─── Piezas de los paneles ────────────────────────────────────────────────
+function Stepper({ value, min, max, onChange, less, more, note }) {
+  return (
+    <span className="sim-stepper">
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={less}>−</button>
+      <output>{value}</output>
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={more}>+</button>
+      {note ? <small>{note}</small> : null}
+    </span>
+  )
+}
+
+function Toggle({ checked, onChange, disabled, children }) {
+  return (
+    <label className={`sim-toggle${disabled ? ' is-disabled' : ''}`}>
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+      <span>{children}</span>
+    </label>
+  )
+}
+
+/** Héroe del ejército de esa unidad: su Pasiva puede cambiar el ataque. */
+function HeroRow({ unidad, heroId, onHero, effect }) {
+  const self = isHeroe(unidad.id)
+  const hero = getUnidad(self ? unidad.id : heroId)
+  return (
+    <div className="sim-hero">
+      <div className="sim-row">
+        <span className="sim-row-label">Su Héroe</span>
+        {self ? (
+          <span className="sim-row-note">Es el Héroe</span>
+        ) : (
+          <label className="sim-select sim-select-small">
+            <span className="sr-only">Héroe de su ejército</span>
+            <select value={heroId} onChange={(event) => onHero(event.target.value)}>
+              <option value="">Sin elegir</option>
+              {HEROES.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      {hero ? (
+        <p className={`sim-passive${effect ? ' is-on' : ''}`}>
+          <strong>{hero.pasiva_nombre}:</strong>{' '}
+          {effect ? effect.text : 'no cambia este ataque.'}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function PanelHead({ side, unidad, onUnit }) {
   const { perfil } = unidad
   return (
-    <section className={`sim-panel sim-panel-${side}`} style={{ '--sim-tone': classColor(unidad) }}>
+    <>
       <header className="sim-panel-head">
         <img src={getUnitClassBadgeSrc(unidad.id)} alt="" className="sim-panel-icon" />
         <div>
@@ -152,38 +200,12 @@ function UnitPicker({ side, unidad, minis, onUnit, onMinis, children }) {
           </label>
         </div>
       </header>
-
-      <dl className="sim-stats">
-        <div><dt>Vidas</dt><dd>{perfil.vidas}{minis > 1 ? <small> × {minis}</small> : null}</dd></div>
-        <div><dt>Defensa</dt><dd>{perfil.defensa}</dd></div>
-        <div><dt>Rol</dt><dd className="sim-stat-text">{ownRoles(unidad).join(' ') || '—'}</dd></div>
-      </dl>
-
-      <div className="sim-row">
-        <span className="sim-row-label">Miniaturas</span>
-        {limit > 1 ? (
-          <span className="sim-stepper">
-            <button type="button" onClick={() => onMinis(minis - 1)} disabled={minis <= 1} aria-label="Quitar una miniatura">−</button>
-            <output>{minis}</output>
-            <button type="button" onClick={() => onMinis(minis + 1)} disabled={minis >= limit} aria-label="Añadir una miniatura">+</button>
-            <small>máx. {limit}</small>
-          </span>
-        ) : (
-          <span className="sim-row-note">1 · no forma escuadra</span>
-        )}
-      </div>
-
-      {children}
-    </section>
-  )
-}
-
-function Toggle({ checked, onChange, disabled, children }) {
-  return (
-    <label className={`sim-toggle${disabled ? ' is-disabled' : ''}`}>
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
-      <span>{children}</span>
-    </label>
+      <p className="sim-profile">
+        <span><b>{perfil.vidas}</b> {Number(perfil.vidas) === 1 ? 'Vida' : 'Vidas'}</span>
+        <span>Defensa <b>{perfil.defensa}</b></span>
+        <span>{ownRoles(unidad).join(' ') || '—'}</span>
+      </p>
+    </>
   )
 }
 
@@ -193,10 +215,15 @@ function Simulacion() {
   const [defenderId, setDefenderId] = useState('infantes')
   const [attackerMinis, setAttackerMinis] = useState(1)
   const [defenderMinis, setDefenderMinis] = useState(3)
+  // Vidas de la miniatura herida del defensor; null = todas enteras.
+  const [defenderWounded, setDefenderWounded] = useState(null)
+  const [attackerHero, setAttackerHero] = useState('')
+  const [defenderHero, setDefenderHero] = useState('')
   const [mode, setMode] = useState('disparo')
   const [useAbilities, setUseAbilities] = useState(true)
   const [stationary, setStationary] = useState(true)
   const [halfRange, setHalfRange] = useState(false)
+  const [charged, setCharged] = useState(true)
   const [cover, setCover] = useState(false)
   const [fight, setFight] = useState(null)
   const [abilityHint, setAbilityHint] = useState(false)
@@ -229,12 +256,16 @@ function Simulacion() {
   const chooseDefender = (id) => {
     setDefenderId(id)
     setDefenderMinis((current) => Math.min(current, maxMinis(getUnidad(id))))
+    setDefenderWounded(null)
   }
   const swap = () => {
     setAttackerId(defenderId)
     setDefenderId(attackerId)
     setAttackerMinis(defenderMinis)
     setDefenderMinis(attackerMinis)
+    setAttackerHero(defenderHero)
+    setDefenderHero(attackerHero)
+    setDefenderWounded(null)
     setMode((current) => usableMode(defender, current))
   }
 
@@ -249,15 +280,35 @@ function Simulacion() {
   const abilityDamage = readAbilityDamage(abilityDescription)
   const ids = weaponAbilityIds(weapon, useAbilities)
 
+  const attackerRoles = ownRoles(attacker)
   const defenderRoles = ownRoles(defender)
+  const defenderLives = Number(defender.perfil.vidas)
+  const woundedLives = Math.min(defenderWounded ?? defenderLives, defenderLives)
   const coverAllowed = canTakeCover(defenderRoles)
   const defenderProfile = {
     minis: defenderMinis,
-    lives: Number(defender.perfil.vidas),
+    lives: defenderLives,
+    woundedLives,
     defense: parseTarget(defender.perfil.defensa),
     roles: defenderRoles,
   }
-  const options = { useAbilities, stationary, halfRange, cover: cover && coverAllowed }
+
+  // Pasiva del Héroe de cada bando. Un Héroe se aplica su propia Pasiva.
+  const attackHeroId = isHeroe(attackerId) ? attackerId : attackerHero
+  const defenseHeroId = isHeroe(defenderId) ? defenderId : defenderHero
+  const attackEffect = mode === 'habilidad' ? null : attackerPassive({ heroId: attackHeroId, roles: attackerRoles, mode, charged })
+  const defenseEffect = defenderPassive({ heroId: defenseHeroId, roles: defenderRoles, mode })
+  const chargeMatters = mode === 'cuerpo_a_cuerpo' && Boolean(attackerPassive({ heroId: attackHeroId, roles: attackerRoles, mode, charged: true }))
+
+  const options = {
+    useAbilities,
+    stationary,
+    halfRange,
+    cover: cover && coverAllowed,
+    extraDice: attackEffect?.extraDice || 0,
+    ignoreCover: Boolean(attackEffect?.ignoreCover),
+    defenseReroll: Boolean(defenseEffect?.defenseReroll),
+  }
 
   /** Una tirada con la configuración actual, o null si no hay nada que tirar. */
   let resolve = null
@@ -269,7 +320,10 @@ function Simulacion() {
     resolve = (rng) => resolveWeaponAttack({ attacker: { minis: attackerMinis, weapon }, defender: defenderProfile, options }, rng)
   }
 
-  const configKey = [attackerId, attackerMinis, defenderId, defenderMinis, mode, useAbilities, stationary, halfRange, cover].join('|')
+  const configKey = [
+    attackerId, attackerMinis, defenderId, defenderMinis, woundedLives, mode, useAbilities, stationary, halfRange,
+    cover, options.extraDice, options.ignoreCover, options.defenseReroll,
+  ].join('|')
   const preview = resolve ? forecastFor(configKey, resolve) : null
 
   // La tirada mostrada solo vale para la pareja con la que se hizo.
@@ -278,7 +332,7 @@ function Simulacion() {
   const startFight = () => {
     if (!resolve) return
     clearTimers()
-    const result = resolve(Math.random)
+    const result = resolve(rollRng)
     const fast = prefersReducedMotion()
     const roll = fast ? 0 : 800     // dados en el aire
     const read = fast ? 0 : 750     // tiempo para leer la tirada
@@ -304,25 +358,25 @@ function Simulacion() {
     }
 
     rolls.current += 1
-    const stamp = rolls.current
-    setFight({ key: configKey, stamp, result, phase: steps[0][0] })
+    const stampNow = rolls.current
+    setFight({ key: configKey, stamp: stampNow, result, phase: steps[0][0], before: { minis: defenderMinis, woundedLives }, applied: false })
     let at = 0
     steps.forEach(([, wait], index) => {
       at += wait
       const next = steps[index + 1]
       if (!next) return
       timers.current.push(window.setTimeout(() => {
-        setFight((current) => (current?.stamp === stamp ? { ...current, phase: next[0] } : current))
+        setFight((current) => (current?.stamp === stampNow ? { ...current, phase: next[0] } : current))
       }, at))
     })
   }
 
   // ─── Textos de la previsión ─────────────────────────────────────────────
-  const bonusDice = (ids.has(W.heavy) && stationary ? 1 : 0) + (ids.has(W.preciseShot) && halfRange ? 1 : 0)
+  const bonusDice = (ids.has(W.heavy) && stationary ? 1 : 0) + (ids.has(W.preciseShot) && halfRange ? 1 : 0) + options.extraDice
   const direct = weapon ? ids.has(W.direct) || parseTarget(weapon.precision) === null : false
   const normalTarget = mode === 'habilidad'
     ? defenseTarget({ defense: defenderProfile.defense, cover: options.cover, roles: defenderRoles })
-    : defenseTarget({ defense: defenderProfile.defense, cover: options.cover, roles: defenderRoles, piercing: ids.has(W.piercing), ignoresCover: ids.has(W.sure) })
+    : defenseTarget({ defense: defenderProfile.defense, cover: options.cover, roles: defenderRoles, piercing: ids.has(W.piercing), ignoresCover: ids.has(W.sure) || options.ignoreCover })
 
   let diceLine = ''
   let hitLine = ''
@@ -342,13 +396,30 @@ function Simulacion() {
     hitLine = `${direct ? 'Impacta siempre' : `Impacta con ${weapon.precision}`} · Defensa ${normalTarget}+`
   }
 
-  const totalLives = defenderProfile.lives * defenderMinis
+  const totalLives = livesPool(defenderProfile)
+  const fullLives = defenderLives * defenderMinis
   const result = shown?.result || null
   const phase = shown?.phase || 'idle'
   const finished = phase === 'done'
-  const remaining = finished ? result.remaining : totalLives
+  // Tras aplicar el daño, el panel ya enseña la unidad como ha quedado.
+  const pending = finished && !shown.applied
+  const remaining = pending ? result.remaining : totalLives
   const ghost = !finished && preview ? Math.min(totalLives, preview.average) : 0
-  const squad = squadAfter(finished ? result.lost : 0, defenderProfile.lives, defenderMinis)
+  const squad = pending
+    ? [...Array.from({ length: result.minisLost }, () => 0), ...squadLives(result.after.minis, defenderLives, result.after.woundedLives || defenderLives)]
+    : squadLives(defenderMinis, defenderLives, woundedLives)
+
+  const applyDamage = () => {
+    if (!pending || result.destroyed) return
+    const after = result.after
+    const nextKey = [
+      attackerId, attackerMinis, defenderId, after.minis, after.woundedLives, mode, useAbilities, stationary, halfRange,
+      cover, options.extraDice, options.ignoreCover, options.defenseReroll,
+    ].join('|')
+    setDefenderMinis(after.minis)
+    setDefenderWounded(after.woundedLives)
+    setFight((current) => (current ? { ...current, key: nextKey, applied: true } : current))
+  }
 
   // Barras de probabilidad: de 0 Vidas hasta el máximo que puede salir.
   const bars = preview ? preview.distribution.slice(0, preview.distribution.findLastIndex((value) => value >= 0.005) + 1) : []
@@ -363,7 +434,7 @@ function Simulacion() {
     : []
   const matched = reached(phase, 'match')
 
-  // Qué habilidades del arma han actuado en esta tirada, dichas con palabras.
+  // Qué ha actuado en esta tirada, dicho con palabras.
   const effects = []
   let attackSettled = false
   if (result && result.kind === 'weapon') {
@@ -373,6 +444,7 @@ function Simulacion() {
     attackSettled = hasExtra ? reached(phase, 'extraShown') : reached(phase, 'attackShown')
     if (ids.has(W.heavy) && stationary) effects.push('Pesada: 1 dado más por no moverse.')
     if (ids.has(W.preciseShot) && halfRange) effects.push('Disparo certero: 1 dado más por estar a media distancia.')
+    if (attackEffect?.extraDice) effects.push(`${getUnidad(attackHeroId).pasiva_nombre}: ${attackEffect.text}`)
     if (ids.has(W.direct)) effects.push('Directo: todos los dados impactan, sin tirar.')
     if (reached(phase, 'attackShown')) {
       if (ids.has(W.relentless)) effects.push(rerolled ? `Implacable: vuelve a tirar ${plural(rerolled, 'fallo', 'fallos')}.` : 'Implacable: no hay fallos que repetir.')
@@ -388,12 +460,13 @@ function Simulacion() {
   if (result && result.defenseTarget) {
     const base = defenderProfile.defense
     const piercing = result.kind === 'weapon' && ids.has(W.piercing)
-    const sure = result.kind === 'weapon' && ids.has(W.sure)
+    const sure = result.kind === 'weapon' && (ids.has(W.sure) || options.ignoreCover)
     const covered = options.cover && !sure
     const afterCover = defenseTarget({ defense: base, cover: covered, roles: defenderRoles })
-    if (options.cover && sure) defenseMods.push({ tone: 'bad', label: 'Certera', text: 'la cobertura no cuenta' })
+    if (options.cover && sure) defenseMods.push({ tone: 'bad', label: options.ignoreCover ? getUnidad(attackHeroId).pasiva_nombre : 'Certera', text: 'la cobertura no cuenta' })
     if (covered && afterCover !== base) defenseMods.push({ tone: 'good', label: 'Cobertura', text: `${base}+ → ${afterCover}+` })
     if (piercing && result.defenseTarget !== afterCover) defenseMods.push({ tone: 'bad', label: 'Perforante', text: `${afterCover}+ → ${result.defenseTarget}+` })
+    if (options.defenseReroll) defenseMods.push({ tone: 'good', label: getUnidad(defenseHeroId).pasiva_nombre, text: 'repite un dado' })
   }
   const defenseTone = defenseMods.some((mod) => mod.tone === 'bad') ? ' is-worse' : defenseMods.length ? ' is-better' : ''
   const modChips = defenseMods.length ? (
@@ -403,8 +476,10 @@ function Simulacion() {
       ))}
     </ul>
   ) : null
+
   const modeUnavailable = mode !== 'habilidad' && !weapon
-  const abilityHasNoDamage = mode === 'habilidad' && !abilityDamage
+  const single = defenderMinis === 1
+  const beforeMinis = shown?.before?.minis ?? defenderMinis
 
   return (
     <section className="section simulator-page reveal" id="simulacion">
@@ -415,7 +490,17 @@ function Simulacion() {
       </div>
 
       <div className="sim-board">
-        <UnitPicker side="attacker" unidad={attacker} minis={attackerMinis} onUnit={chooseAttacker} onMinis={setAttackerMinis}>
+        {/* ── Atacante ── */}
+        <section className="sim-panel sim-panel-attacker" style={{ '--sim-tone': classColor(attacker) }}>
+          <PanelHead side="attacker" unidad={attacker} onUnit={chooseAttacker} />
+
+          <div className="sim-row">
+            <span className="sim-row-label">Miniaturas</span>
+            {maxMinis(attacker) > 1
+              ? <Stepper value={attackerMinis} min={1} max={maxMinis(attacker)} onChange={setAttackerMinis} less="Quitar una miniatura" more="Añadir una miniatura" note={`máx. ${maxMinis(attacker)}`} />
+              : <span className="sim-row-note">1 · no forma escuadra</span>}
+          </div>
+
           <div className="sim-modes" role="group" aria-label="Con qué ataca">
             {MODES.map((item) => {
               const available = canUseMode(attacker, item.id)
@@ -460,7 +545,7 @@ function Simulacion() {
                     <li key={name}><strong>{name}.</strong> {getAbilityDescription(name)}</li>
                   ))}
                 </ul>
-              ) : <p className="sim-row-note">Esta arma no tiene habilidades.</p>}
+              ) : null}
 
               {/* Con Pesada o Disparo certero basta su propia casilla: otra más sería repetir. */}
               {weapon.habilidades_arma.some((name) => ![W.heavy, W.preciseShot].includes(getWeaponAbilityId(name))) ? (
@@ -472,28 +557,28 @@ function Simulacion() {
               {weapon.habilidades_arma.some((name) => getWeaponAbilityId(name) === W.preciseShot) ? (
                 <Toggle checked={halfRange} onChange={setHalfRange}>El objetivo está a la mitad del alcance o menos</Toggle>
               ) : null}
+              {chargeMatters ? <Toggle checked={charged} onChange={setCharged}>Ha cargado en esta activación</Toggle> : null}
             </div>
           ) : null}
 
-          {mode === 'habilidad' ? (
+          {mode === 'habilidad' && abilityDamage ? (
             <div className="sim-weapon">
               <p className="sim-ability-name">{attacker.habilidad}</p>
               <p className="sim-ability-text">{abilityDescription}</p>
-              {abilityHasNoDamage ? (
-                <p className="sim-notice">La Habilidad de {attacker.nombre} no hace daño, así que aquí no hay nada que tirar.</p>
-              ) : (
-                <ul className="sim-notes">
-                  {abilityDamage.inCombat ? <li>Solo se usa en contacto con el enemigo.</li> : null}
-                  {abilityDamage.multiTarget ? <li>Afecta a todas las unidades que alcance. Aquí se muestra contra una.</li> : null}
-                  {abilityDamage.hitsAllies ? <li>También daña a tus propias unidades.</li> : null}
-                  {abilityDamage.selfLoss ? <li>Después, el atacante pierde {plural(abilityDamage.selfLoss.amount * (abilityDamage.selfLoss.perMini ? attackerMinis : 1), 'Vida', 'Vidas')}.</li> : null}
-                </ul>
-              )}
+              <ul className="sim-notes">
+                {abilityDamage.inCombat ? <li>Solo se usa en contacto con el enemigo.</li> : null}
+                {abilityDamage.multiTarget ? <li>Afecta a todas las unidades que alcance. Aquí se muestra contra una.</li> : null}
+                {abilityDamage.hitsAllies ? <li>También daña a tus propias unidades.</li> : null}
+                {abilityDamage.selfLoss ? <li>Después, el atacante pierde {plural(abilityDamage.selfLoss.amount * (abilityDamage.selfLoss.perMini ? attackerMinis : 1), 'Vida', 'Vidas')}.</li> : null}
+              </ul>
             </div>
           ) : null}
           {modeUnavailable ? <p className="sim-notice">{attacker.nombre} no tiene arma a distancia.</p> : null}
-        </UnitPicker>
 
+          <HeroRow unidad={attacker} heroId={attackerHero} onHero={setAttackerHero} effect={attackEffect} />
+        </section>
+
+        {/* ── Previsión ── */}
         <div className="sim-forecast" aria-live="polite">
           <button type="button" className="sim-swap" onClick={swap} aria-label="Intercambiar atacante y defensor">⇄</button>
           {preview ? (
@@ -524,45 +609,70 @@ function Simulacion() {
           )}
         </div>
 
-        <UnitPicker side="defender" unidad={defender} minis={defenderMinis} onUnit={chooseDefender} onMinis={setDefenderMinis}>
+        {/* ── Defensor ── */}
+        <section className="sim-panel sim-panel-defender" style={{ '--sim-tone': classColor(defender) }}>
+          <PanelHead side="defender" unidad={defender} onUnit={chooseDefender} />
+
+          <div className="sim-row">
+            <span className="sim-row-label">Miniaturas</span>
+            {maxMinis(defender) > 1
+              ? <Stepper value={defenderMinis} min={1} max={maxMinis(defender)} onChange={setDefenderMinis} less="Quitar una miniatura" more="Añadir una miniatura" note={`máx. ${maxMinis(defender)}`} />
+              : <span className="sim-row-note">1 · no forma escuadra</span>}
+          </div>
+          {defenderLives > 1 ? (
+            <div className="sim-row">
+              <span className="sim-row-label">{single ? 'Le quedan' : 'La herida tiene'}</span>
+              <Stepper value={woundedLives} min={1} max={defenderLives} onChange={setDefenderWounded} less="Quitar una Vida" more="Añadir una Vida" note={`de ${defenderLives}`} />
+            </div>
+          ) : null}
+
           <div className="sim-life">
             <div className="sim-life-head">
               <span>Vidas</span>
-              <strong>{remaining}<small> / {totalLives}</small></strong>
+              <strong>{remaining}<small> / {fullLives}</small></strong>
             </div>
             <div className="sim-life-bar">
-              <i className="sim-life-left" style={{ width: `${(remaining / totalLives) * 100}%` }} />
-              {ghost > 0 ? <i className="sim-life-ghost" style={{ width: `${(ghost / totalLives) * 100}%`, right: 0 }} /> : null}
+              <i className="sim-life-left" style={{ width: `${(remaining / fullLives) * 100}%` }} />
+              {ghost > 0 ? <i className="sim-life-ghost" style={{ width: `${(ghost / fullLives) * 100}%`, left: `${((remaining - ghost) / fullLives) * 100}%` }} /> : null}
             </div>
-            {defenderMinis > 1 ? (
+            {squad.length > 1 ? (
               <>
                 <ul className="sim-squad" aria-label="Vidas de cada miniatura">
                   {squad.map((value, index) => (
                     <li
                       key={index}
-                      className={value === 0 ? 'is-dead' : value < defenderProfile.lives ? 'is-hurt' : ''}
-                      title={value === 0 ? 'Eliminada' : `${plural(value, 'Vida', 'Vidas')}`}
+                      className={value === 0 ? 'is-dead' : value < defenderLives ? 'is-hurt' : ''}
+                      title={value === 0 ? 'Eliminada' : plural(value, 'Vida', 'Vidas')}
                     >
                       {value === 0 ? '✕' : value}
                     </li>
                   ))}
                 </ul>
                 <p className="sim-row-note">
-                  {finished
-                    ? squadSummary(squad, defenderProfile.lives)
-                    : `Escuadra de ${defenderMinis}: de media caen ${num(preview ? preview.minisLost : 0)}.`}
+                  {pending
+                    ? squadSummary(result.minisLost, result.after, defenderLives)
+                    : `De media caen ${num(preview ? preview.minisLost : 0)} miniaturas.`}
                 </p>
               </>
             ) : null}
           </div>
+
           <Toggle checked={cover && coverAllowed} onChange={setCover} disabled={!coverAllowed}>
             {coverAllowed ? 'Está en cobertura' : 'Su rol nunca recibe cobertura'}
           </Toggle>
-          {cover && coverAllowed && ids.has(W.sure) ? <p className="sim-row-note">El arma es Certera: ignora la cobertura.</p> : null}
-        </UnitPicker>
+          {cover && coverAllowed && (ids.has(W.sure) || options.ignoreCover) ? <p className="sim-row-note">Este ataque ignora la cobertura.</p> : null}
+
+          <HeroRow unidad={defender} heroId={defenderHero} onHero={setDefenderHero} effect={defenseEffect} />
+        </section>
       </div>
 
+      {/* Barra fija abajo: en el móvil el botón está siempre a mano. */}
       <div className="sim-action">
+        {preview ? (
+          <p className="sim-action-forecast">
+            <b>{num(preview.average)}</b> Vidas<span> · daño {pct(preview.anyDamage)} · destruye {pct(preview.destroy)}</span>
+          </p>
+        ) : null}
         <button type="button" className="primary sim-attack" onClick={startFight} disabled={!resolve || (shown && !finished)}>
           {shown && !finished ? 'Tirando…' : shown ? 'Volver a tirar' : 'Atacar'}
         </button>
@@ -689,11 +799,17 @@ function Simulacion() {
               <span>
                 {result.destroyed
                   ? `${defender.nombre}: unidad destruida.`
-                  : defenderMinis > 1
-                    ? squadSummary(squad, defenderProfile.lives)
-                    : `A ${defender.nombre} le quedan ${plural(result.remaining, 'Vida', 'Vidas')} de ${result.totalLives}.`}
+                  : beforeMinis > 1
+                    ? squadSummary(result.minisLost, result.after, defenderLives)
+                    : `A ${defender.nombre} le quedan ${plural(result.remaining, 'Vida', 'Vidas')}.`}
                 {result.selfLoss ? ` ${attacker.nombre} pierde ${plural(result.selfLoss, 'Vida', 'Vidas')}.` : ''}
+                {result.destroyed && diesWithTarget(defenderId) ? ` Deuda de sangre: ${attacker.nombre} muere con él.` : ''}
               </span>
+              {result.lost && !result.destroyed ? (
+                <button type="button" className="ghost sim-apply" onClick={applyDamage} disabled={shown.applied}>
+                  {shown.applied ? 'Daño apuntado' : 'Apuntar el daño al defensor'}
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -701,7 +817,6 @@ function Simulacion() {
 
       <p className="sim-footnote">
         La previsión repite el ataque 20.000 veces. Un 6 al atacar es un crítico y solo se bloquea con otro 6.
-        La Pasiva del Héroe todavía no se aplica.
       </p>
     </section>
   )

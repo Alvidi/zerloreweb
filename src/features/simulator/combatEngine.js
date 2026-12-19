@@ -90,12 +90,22 @@ export const defenseTarget = ({ defense, cover = false, roles = [], piercing = f
  * Devuelve los dados en el orden en que salieron y, para cada impacto, el dado
  * que lo para (`blockedBy`, índice en `dice`) o null si entra.
  */
-const rollDefense = (hits, target, rng) => {
+const rollDefense = (hits, target, rng, { reroll = false } = {}) => {
   const blockable = hits.filter((hit) => !hit.unblockable)
   const dice = blockable.map(() => {
     const value = die(rng)
-    return { value, success: value >= target, six: value === 6, used: false }
+    return { value, success: value >= target, six: value === 6, used: false, rerolledFrom: null }
   })
+  // Repetir un dado de Defensa: se vuelve a tirar un fallo, si lo hay.
+  if (reroll) {
+    const failed = dice.find((entry) => !entry.success)
+    if (failed) {
+      failed.rerolledFrom = failed.value
+      failed.value = die(rng)
+      failed.success = failed.value >= target
+      failed.six = failed.value === 6
+    }
+  }
 
   const outcome = hits.map((hit) => ({ value: hit.value ?? null, crit: hit.crit, unblockable: Boolean(hit.unblockable), blockedBy: null }))
   const take = (wanted) => {
@@ -114,16 +124,31 @@ const rollDefense = (hits, target, rng) => {
   return { dice, outcome, blocked, wounds: hits.length - blocked }
 }
 
-/** Reparte las Vidas perdidas entre las miniaturas: se elimina una antes de pasar a la siguiente. */
+/** Vidas que le quedan en total a una unidad: como mucho una miniatura está herida. */
+export const livesPool = (defender) => (defender.minis - 1) * defender.lives + (defender.woundedLives ?? defender.lives)
+
+/**
+ * Reparte las Vidas perdidas entre las miniaturas: primero cae la que ya estaba
+ * herida y después las demás, una a una. `after` es cómo queda la unidad.
+ */
 export const applyWounds = (wounds, defender) => {
-  const totalLives = defender.lives * defender.minis
+  const wounded = defender.woundedLives ?? defender.lives
+  const totalLives = livesPool(defender)
   const lost = Math.min(wounds, totalLives)
+  let minisLost = 0
+  let nextWounded = wounded - lost
+  if (lost >= wounded) {
+    const rest = lost - wounded
+    minisLost = Math.min(defender.minis, 1 + Math.floor(rest / defender.lives))
+    nextWounded = defender.lives - (rest % defender.lives)
+  }
   return {
     lost,
     totalLives,
     remaining: totalLives - lost,
-    minisLost: Math.min(defender.minis, Math.floor(lost / defender.lives)),
+    minisLost,
     destroyed: lost >= totalLives,
+    after: { minis: defender.minis - minisLost, woundedLives: lost >= totalLives ? 0 : nextWounded },
   }
 }
 
@@ -137,17 +162,21 @@ export const weaponAbilityIds = (weapon, useAbilities = true) =>
  *
  * attacker: { minis, weapon }                 weapon = arma de la ficha
  * defender: { minis, lives, defense, roles }  defense = número (4 para "4+")
- * options:  { useAbilities, stationary, halfRange, cover }
+ * options:  { useAbilities, stationary, halfRange, cover, extraDice, ignoreCover, defenseReroll }
+ *           (las tres últimas vienen de la Pasiva de un Héroe)
  */
 export const resolveWeaponAttack = ({ attacker, defender, options = {} }, rng = Math.random) => {
-  const { useAbilities = true, stationary = true, halfRange = false, cover = false } = options
+  const {
+    useAbilities = true, stationary = true, halfRange = false, cover = false,
+    extraDice = 0, ignoreCover = false, defenseReroll = false,
+  } = options
   const ids = weaponAbilityIds(attacker.weapon, useAbilities)
   const spec = parseAttacks(attacker.weapon.ataques)
   const direct = ids.has(W.direct) || parseTarget(attacker.weapon.precision) === null
   const precision = direct ? null : clampTarget(parseTarget(attacker.weapon.precision))
 
   // Pesada y Disparo certero añaden un dado al ataque conjunto, no uno por miniatura.
-  let bonusDice = 0
+  let bonusDice = extraDice
   if (ids.has(W.heavy) && stationary) bonusDice += 1
   if (ids.has(W.preciseShot) && halfRange) bonusDice += 1
 
@@ -184,9 +213,9 @@ export const resolveWeaponAttack = ({ attacker, defender, options = {} }, rng = 
     cover,
     roles: defender.roles,
     piercing: ids.has(W.piercing),
-    ignoresCover: ids.has(W.sure),
+    ignoresCover: ids.has(W.sure) || ignoreCover,
   })
-  const defense = rollDefense(hits, target, rng)
+  const defense = rollDefense(hits, target, rng, { reroll: defenseReroll })
   const wounds = defense.wounds
 
   return {
@@ -262,13 +291,13 @@ export const abilityAmountRange = (damage, minis) => {
  * Los impactos directos no tiran Precisión, así que nunca son críticos.
  */
 export const resolveAbility = ({ attacker, defender, damage, options = {} }, rng = Math.random) => {
-  const { cover = false } = options
+  const { cover = false, defenseReroll = false } = options
   const times = damage.perMini ? attacker.minis : 1
 
   if (damage.type === 'directHits') {
     const hits = Array.from({ length: damage.amount * times }, () => ({ crit: false, unblockable: false }))
     const target = defenseTarget({ defense: defender.defense, cover, roles: defender.roles })
-    const defense = rollDefense(hits, target, rng)
+    const defense = rollDefense(hits, target, rng, { reroll: defenseReroll })
     const wounds = defense.wounds
     return {
       kind: 'directHits',
