@@ -119,7 +119,7 @@ const defenseDieProps = (entry) => {
 }
 
 // Pasos de la animación, en orden.
-const PHASES = ['attackRoll', 'attackShown', 'attackKeep', 'defenseRoll', 'defenseShown', 'defenseKeep', 'match', 'done']
+const PHASES = ['attackRoll', 'attackShown', 'extraRoll', 'extraShown', 'attackKeep', 'defenseRoll', 'defenseShown', 'defenseKeep', 'match', 'done']
 const reached = (phase, step) => PHASES.indexOf(phase) >= PHASES.indexOf(step)
 
 // ─── Panel de unidad ──────────────────────────────────────────────────────
@@ -276,6 +276,8 @@ function Simulacion() {
     } else {
       if (result.attackDice.some((entry) => entry.value !== null)) {
         steps.push(['attackRoll', roll], ['attackShown', read])
+        // Implacable y Ráfaga tiran dados después de ver la primera tirada.
+        if (result.attackDice.some((entry) => entry.source !== 'base')) steps.push(['extraRoll', roll], ['extraShown', read])
         if (result.attackDice.some((entry) => !entry.hit || entry.discarded)) steps.push(['attackKeep', keep])
       }
       if (result.hits) {
@@ -347,6 +349,28 @@ function Simulacion() {
       .sort((a, b) => (Number(b.crit) - Number(a.crit)) || (Number(Boolean(b.defense)) - Number(Boolean(a.defense))))
     : []
   const matched = reached(phase, 'match')
+
+  // Qué habilidades del arma han actuado en esta tirada, dichas con palabras.
+  const effects = []
+  let attackSettled = false
+  if (result && result.kind === 'weapon') {
+    const rerolled = result.attackDice.filter((entry) => entry.discarded).length
+    const burst = result.attackDice.filter((entry) => entry.source === 'burst').length
+    const hasExtra = rerolled + burst > 0
+    attackSettled = hasExtra ? reached(phase, 'extraShown') : reached(phase, 'attackShown')
+    if (ids.has(W.heavy) && stationary) effects.push('Pesada: 1 dado más por no moverse.')
+    if (ids.has(W.preciseShot) && halfRange) effects.push('Disparo certero: 1 dado más por estar a media distancia.')
+    if (ids.has(W.direct)) effects.push('Directo: todos los dados impactan, sin tirar.')
+    if (reached(phase, 'attackShown')) {
+      if (ids.has(W.relentless)) effects.push(rerolled ? `Implacable: vuelve a tirar ${plural(rerolled, 'fallo', 'fallos')}.` : 'Implacable: no hay fallos que repetir.')
+      if (ids.has(W.burst)) effects.push(burst ? `Ráfaga: ${plural(burst, 'dado más', 'dados más')} por los 6.` : 'Ráfaga: ningún 6, no añade dados.')
+    }
+    if (ids.has(W.piercing)) effects.push(`Perforante: el objetivo bloquea con ${result.defenseTarget}+ en vez de ${defenseTarget({ defense: defenderProfile.defense, cover: options.cover, roles: defenderRoles, ignoresCover: ids.has(W.sure) })}+.`)
+    if (ids.has(W.sure) && options.cover) effects.push('Certera: ignora la cobertura.')
+    if (ids.has(W.criticalHit)) effects.push('Golpe crítico: sus 6 no se pueden parar.')
+  } else if (result) {
+    attackSettled = true
+  }
   const modeUnavailable = mode !== 'habilidad' && !weapon
   const abilityHasNoDamage = mode === 'habilidad' && !abilityDamage
 
@@ -520,18 +544,27 @@ function Simulacion() {
                     <small>{mode === 'habilidad' ? attacker.habilidad : direct ? 'impacta siempre' : `impacta con ${weapon.precision}`}</small>
                   </p>
                   <div className="sim-dice">
-                    {result.attackDice.map((entry, index) => (
-                      <Die
-                        key={index}
-                        value={entry.value}
-                        rolling={phase === 'attackRoll' && entry.value !== null}
-                        out={reached(phase, 'attackKeep') && (!entry.hit || entry.discarded)}
-                        index={index}
-                        {...attackDieProps(entry)}
-                      />
-                    ))}
+                    {result.attackDice.map((entry, index) => {
+                      const extra = entry.source !== 'base'
+                      if (extra && !reached(phase, 'extraRoll')) return null
+                      return (
+                        <Die
+                          key={index}
+                          value={entry.value}
+                          rolling={entry.value !== null && phase === (extra ? 'extraRoll' : 'attackRoll')}
+                          out={(entry.discarded && reached(phase, 'extraRoll')) || (reached(phase, 'attackKeep') && !entry.hit)}
+                          index={index}
+                          {...attackDieProps(entry)}
+                        />
+                      )
+                    })}
                   </div>
-                  {phase !== 'attackRoll' ? (
+                  {effects.length ? (
+                    <ul className="sim-effects">
+                      {effects.map((text) => <li key={text}>{text}</li>)}
+                    </ul>
+                  ) : null}
+                  {attackSettled ? (
                     <p className="sim-roll-summary">
                       {result.hits ? plural(result.hits, 'impacto', 'impactos') : 'Ningún impacto'}
                       {result.crits ? `, ${plural(result.crits, 'crítico', 'críticos')}` : ''}.
@@ -591,8 +624,12 @@ function Simulacion() {
                   <p className="sim-roll-summary">
                     {result.blocked ? `La defensa para ${result.blocked} de ${plural(result.hits, 'impacto', 'impactos')}.` : 'La defensa no para ninguno.'}
                     {result.crits ? ' Un crítico solo se para con un 6.' : ''}
-                    {columns.some((column) => column.unblockable) ? ' Golpe crítico: sus críticos no se pueden parar.' : ''}
                   </p>
+                  {effects.length ? (
+                    <ul className="sim-effects">
+                      {effects.map((text) => <li key={text}>{text}</li>)}
+                    </ul>
+                  ) : null}
                 </div>
               ) : null}
             </>

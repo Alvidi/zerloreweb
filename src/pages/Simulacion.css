@@ -642,6 +642,18 @@
   text-transform: none;
 }
 
+/* Lo que ha hecho cada habilidad del arma en esta tirada. */
+.sim-effects {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--accent);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
 .sim-roll-summary {
   margin: 10px 0 0;
   color: #d9dce4;
