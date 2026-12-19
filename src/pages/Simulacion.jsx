@@ -115,7 +115,7 @@ const attackDieProps = (entry) => {
 const defenseDieProps = (entry) => {
   if (entry.unblockable) return { tone: 'wound', title: 'Golpe crítico: no se puede bloquear' }
   if (entry.blocked) return { tone: 'block', title: `${entry.value}: bloqueado${entry.crit ? ' (crítico, necesitaba 6)' : ''}` }
-  return { tone: 'wound', badge: entry.crit ? '6' : null, title: `${entry.value}: no bloquea${entry.crit ? ' (crítico, necesitaba 6)' : ''}` }
+  return { tone: 'wound', title: `${entry.value}: no bloquea${entry.crit ? ' (crítico, necesitaba 6)' : ''}` }
 }
 
 // ─── Panel de unidad ──────────────────────────────────────────────────────
@@ -323,6 +323,7 @@ function Simulacion() {
   const bars = preview ? preview.distribution.slice(0, preview.distribution.findLastIndex((value) => value >= 0.005) + 1) : []
   const peak = Math.max(...bars, 0.0001)
 
+  const unblockable = Boolean(result?.defenseDice.some((entry) => entry.unblockable))
   const modeUnavailable = mode !== 'habilidad' && !weapon
   const abilityHasNoDamage = mode === 'habilidad' && !abilityDamage
 
@@ -508,15 +509,21 @@ function Simulacion() {
 
               {result.hits && !['attackRoll', 'attackShown'].includes(phase) ? (
                 <div className="sim-roll">
-                  <p className="sim-roll-title">
-                    Defensa de {defender.nombre}
-                    <small>bloquea con {result.defenseTarget}+{result.crits ? ' · los críticos, solo con 6' : ''}</small>
-                  </p>
-                  <div className="sim-dice">
-                    {result.defenseDice.map((entry, index) => (
-                      <Die key={index} value={entry.value} rolling={phase === 'defenseRoll' && !entry.unblockable} index={index} {...defenseDieProps(entry)} />
-                    ))}
-                  </div>
+                  <p className="sim-roll-title">Defensa de {defender.nombre}</p>
+                  {/* Dos filas: los críticos se defienden aparte porque solo se paran con un 6. */}
+                  {[
+                    { key: 'crit', dice: result.defenseDice.filter((entry) => entry.crit), label: unblockable ? 'Contra críticos · Golpe crítico: no se pueden bloquear' : 'Contra críticos · solo bloquea con 6' },
+                    { key: 'normal', dice: result.defenseDice.filter((entry) => !entry.crit), label: `Contra impactos normales · bloquea con ${result.defenseTarget}+` },
+                  ].filter((group) => group.dice.length).map((group) => (
+                    <div className="sim-dice-group" key={group.key}>
+                      <p className="sim-dice-label">{group.label}</p>
+                      <div className="sim-dice">
+                        {group.dice.map((entry, index) => (
+                          <Die key={index} value={entry.value} rolling={phase === 'defenseRoll' && !entry.unblockable} index={index} {...defenseDieProps(entry)} />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                   {phase !== 'defenseRoll' ? (
                     <p className="sim-roll-summary">
                       Bloquea {result.defenseDice.filter((entry) => entry.blocked).length} de {result.defenseDice.length}.

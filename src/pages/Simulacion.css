@@ -648,6 +648,16 @@
   font-size: 0.92rem;
 }
 
+.sim-dice-group + .sim-dice-group {
+  margin-top: 12px;
+}
+
+.sim-dice-label {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
 .sim-dice {
   display: flex;
   flex-wrap: wrap;
