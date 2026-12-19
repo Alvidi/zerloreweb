@@ -6,8 +6,30 @@
   padding-top: 32px;
 }
 
+/* Cabecera igual que la de Reglamento y Ejércitos. */
 .simulator-page .section-head {
-  margin-bottom: 28px;
+  max-width: 100%;
+  margin-bottom: 24px;
+}
+
+.simulator-page .section-head > .eyebrow {
+  margin: 0 0 8px;
+  letter-spacing: 0.22em;
+}
+
+.simulator-page .section-head h2 {
+  max-width: 1000px;
+  font-size: clamp(1.75rem, 3.1vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  margin: 8px 0 14px;
+}
+
+.simulator-page .section-head > p:not(.eyebrow) {
+  max-width: 86ch;
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
 }
 
 .simulator-page .sr-only {
@@ -1154,17 +1176,11 @@
     right: 12px;
   }
 
-  .simulator-page .section-head {
-    margin-bottom: 18px;
-  }
+}
 
+@media (max-width: 640px) {
   .simulator-page .section-head h2 {
-    font-size: 1.7rem;
-  }
-
-  .simulator-page .section-head .lead {
-    margin-bottom: 0;
-    font-size: 1rem;
+    font-size: clamp(1.6rem, 7vw, 2rem);
   }
 }
 

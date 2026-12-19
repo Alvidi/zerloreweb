@@ -486,7 +486,7 @@ function Simulacion() {
       <div className="section-head reveal">
         <p className="eyebrow">Simulación</p>
         <h2>Prueba un ataque antes de tirarlo.</h2>
-        <p className="lead">Elige quién ataca, a quién y con qué. Verás lo que cabe esperar y podrás tirar los dados.</p>
+        <p>Elige quién ataca, a quién y con qué. Verás lo que cabe esperar y podrás tirar los dados.</p>
       </div>
 
       <div className="sim-board">
