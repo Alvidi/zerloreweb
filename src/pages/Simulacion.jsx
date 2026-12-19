@@ -21,6 +21,34 @@ const num = (value, digits = 1) => value.toLocaleString('es-ES', { minimumFracti
 const pct = (value) => `${Math.round(value * 100)}%`
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
 
+/**
+ * Cómo queda una escuadra tras perder Vidas: se elimina una miniatura antes de
+ * pasar a la siguiente, así que como mucho queda una herida.
+ * Devuelve las Vidas de cada miniatura (0 = eliminada).
+ */
+const squadAfter = (lost, lives, minis) => {
+  const dead = Math.min(minis, Math.floor(lost / lives))
+  const wounded = dead < minis ? lost % lives : 0
+  return Array.from({ length: minis }, (_, index) => {
+    if (index < dead) return 0
+    if (index === dead && wounded) return lives - wounded
+    return lives
+  })
+}
+
+/** "Caen 2 miniaturas. Queda 1 herida con 3 Vidas y 2 enteras." */
+const squadSummary = (state, lives) => {
+  const dead = state.filter((value) => value === 0).length
+  const hurt = state.find((value) => value > 0 && value < lives)
+  const whole = state.filter((value) => value === lives).length
+  if (dead === state.length) return 'Caen todas las miniaturas.'
+  const left = []
+  if (hurt) left.push(`1 herida con ${plural(hurt, 'Vida', 'Vidas')}`)
+  if (whole) left.push(`${whole} ${whole === 1 ? 'entera' : 'enteras'}`)
+  const fallen = dead ? `${dead === 1 ? 'Cae' : 'Caen'} ${plural(dead, 'miniatura', 'miniaturas')}. ` : 'No cae ninguna miniatura. '
+  return `${fallen}${left.length === 1 && (hurt ? 1 : whole) === 1 ? 'Queda' : 'Quedan'} ${left.join(' y ')}.`
+}
+
 const maxMinis = (unidad) => Number(unidad?.perfil?.escuadra) || 1
 const abilityText = (unidad) => (isHeroe(unidad.id)
   ? unidad.habilidad_descripcion || ''
@@ -287,6 +315,7 @@ function Simulacion() {
   const finished = phase === 'done'
   const remaining = finished ? result.remaining : totalLives
   const ghost = !finished && preview ? Math.min(totalLives, preview.average) : 0
+  const squad = squadAfter(finished ? result.lost : 0, defenderProfile.lives, defenderMinis)
 
   // Barras de probabilidad: de 0 Vidas hasta el máximo que puede salir.
   const bars = preview ? preview.distribution.slice(0, preview.distribution.findLastIndex((value) => value >= 0.005) + 1) : []
@@ -410,11 +439,24 @@ function Simulacion() {
               {ghost > 0 ? <i className="sim-life-ghost" style={{ width: `${(ghost / totalLives) * 100}%`, right: 0 }} /> : null}
             </div>
             {defenderMinis > 1 ? (
-              <p className="sim-row-note">
-                {finished && result.minisLost
-                  ? `Caen ${plural(result.minisLost, 'miniatura', 'miniaturas')} de ${defenderMinis}.`
-                  : `Escuadra de ${defenderMinis}: de media caen ${num(preview ? preview.minisLost : 0)}.`}
-              </p>
+              <>
+                <ul className="sim-squad" aria-label="Vidas de cada miniatura">
+                  {squad.map((value, index) => (
+                    <li
+                      key={index}
+                      className={value === 0 ? 'is-dead' : value < defenderProfile.lives ? 'is-hurt' : ''}
+                      title={value === 0 ? 'Eliminada' : `${plural(value, 'Vida', 'Vidas')}`}
+                    >
+                      {value === 0 ? '✕' : value}
+                    </li>
+                  ))}
+                </ul>
+                <p className="sim-row-note">
+                  {finished
+                    ? squadSummary(squad, defenderProfile.lives)
+                    : `Escuadra de ${defenderMinis}: de media caen ${num(preview ? preview.minisLost : 0)}.`}
+                </p>
+              </>
             ) : null}
           </div>
           <Toggle checked={cover && coverAllowed} onChange={setCover} disabled={!coverAllowed}>
@@ -489,7 +531,9 @@ function Simulacion() {
               <span>
                 {result.destroyed
                   ? `${defender.nombre}: unidad destruida.`
-                  : `A ${defender.nombre} le quedan ${result.remaining} de ${result.totalLives}.`}
+                  : defenderMinis > 1
+                    ? squadSummary(squad, defenderProfile.lives)
+                    : `A ${defender.nombre} le quedan ${plural(result.remaining, 'Vida', 'Vidas')} de ${result.totalLives}.`}
                 {result.selfLoss ? ` ${attacker.nombre} pierde ${plural(result.selfLoss, 'Vida', 'Vidas')}.` : ''}
               </span>
             </div>

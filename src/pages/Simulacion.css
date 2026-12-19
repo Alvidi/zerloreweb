@@ -406,6 +406,43 @@
   transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Una casilla por miniatura de la escuadra, con las Vidas que le quedan. */
+.sim-squad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sim-squad li {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid rgba(168, 224, 108, 0.6);
+  border-radius: 6px;
+  background: rgba(79, 157, 58, 0.22);
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 32px;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+
+.sim-squad li.is-hurt {
+  border-color: #ffb35c;
+  background: rgba(255, 140, 40, 0.22);
+  color: #ffd9a8;
+}
+
+.sim-squad li.is-dead {
+  border-color: rgba(255, 138, 128, 0.45);
+  background: rgba(122, 20, 24, 0.4);
+  color: #ff9d94;
+}
+
 /* Lo que se espera perder, marcado sobre la barra antes de tirar. */
 .sim-life-ghost {
   position: absolute;
