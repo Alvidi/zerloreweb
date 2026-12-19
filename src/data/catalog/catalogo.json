@@ -40,7 +40,7 @@
         "disparo": {
           "ataques": "2D",
           "alcance": "18\"",
-          "precision": "4+",
+          "precision": "5+",
           "habilidades_arma": []
         },
         "cuerpo_a_cuerpo": {
@@ -97,7 +97,7 @@
       "armas": {
         "disparo": null,
         "cuerpo_a_cuerpo": {
-          "ataques": "4D",
+          "ataques": "3D",
           "alcance": null,
           "precision": "3+",
           "habilidades_arma": [
@@ -436,7 +436,7 @@
         "vidas": 4,
         "defensa": "5+",
         "escuadra": 3,
-        "valor": 9
+        "valor": 11
       },
       "habilidad": "Telequinesis",
       "armas": {

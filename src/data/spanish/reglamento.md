@@ -394,7 +394,7 @@ Primero elige la unidad enemiga a la que carga y después tira **1D6**: puede de
 
 Al llegar al contacto, la unidad ataca con su arma cuerpo a cuerpo siguiendo la **Secuencia de ataque**. El defensor tira su Defensa, pero **no devuelve el ataque**. Después de resolver todos los ataques, la activación termina y, si ambas unidades sobreviven, **permanecen en contacto**.
 
-*Ejemplo: tus Infantes (Movimiento 5") cargan contra unos Hostigadores (Defensa 4+) a 6". Tiran 1D6 y sacan un 3: pueden moverse hasta 8", así que llegan. Atacan con sus 4 dados de Precisión 3+ y consiguen dos impactos. Los Hostigadores tiran Defensa: sacan 2 y 5, bloquean uno y pierden 1 Vida. Ambas unidades permanecen peana con peana.*
+*Ejemplo: tus Infantes (Movimiento 5") cargan contra unos Hostigadores (Defensa 4+) a 6". Tiran 1D6 y sacan un 3: pueden moverse hasta 8", así que llegan. Atacan con sus 3 dados de Precisión 3+ y consiguen dos impactos. Los Hostigadores tiran Defensa: sacan 2 y 5, bloquean uno y pierden 1 Vida. Ambas unidades permanecen peana con peana.*
 
 {{chargeDiagram}}
 
