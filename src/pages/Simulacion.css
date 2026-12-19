@@ -775,6 +775,11 @@
   border-bottom: 2px solid rgba(255, 255, 255, 0.12);
 }
 
+.sim-pairs.no-blocks .sim-pair {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .sim-pair-empty {
   display: block;
   width: 46px;

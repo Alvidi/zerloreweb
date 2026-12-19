@@ -649,10 +649,11 @@ function Simulacion() {
                 <div className="sim-roll">
                   <p className="sim-roll-title">
                     Resultado
-                    <small>Arriba, cada impacto. Debajo, el dado que lo para.</small>
+                    <small>{result.blocked ? 'Arriba, cada impacto. Debajo, el dado que lo para.' : 'Todos los impactos entran.'}</small>
                   </p>
                   {modChips}
-                  <div className="sim-pairs">
+                  {/* Sin ningún bloqueo no hay fila de defensa: solo los impactos. */}
+                  <div className={`sim-pairs${result.blocked ? '' : ' no-blocks'}`}>
                     {columns.map((column, index) => (
                       <div className="sim-pair" key={index}>
                         <Die
@@ -664,7 +665,7 @@ function Simulacion() {
                         />
                         {column.defense
                           ? <Die value={column.defense.value} index={index} {...defenseDieProps(column.defense)} />
-                          : <span className="sim-pair-empty" aria-hidden="true" />}
+                          : result.blocked ? <span className="sim-pair-empty" aria-hidden="true" /> : null}
                       </div>
                     ))}
                   </div>
