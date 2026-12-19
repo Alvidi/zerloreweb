@@ -705,23 +705,25 @@
   stroke-width: 0;
 }
 
-/* Impacto: marfil con borde dorado. */
-.sim-die-hit .sim-die-face {
-  stroke: #d7c69a;
+/* Impacto: rojo. El 6, además, con aura amarilla porque es un crítico. */
+.sim-die-hit .sim-die-face,
+.sim-die-crit .sim-die-face {
+  fill: #b3261e;
+  stroke: #ff8a80;
 }
 
-/* Crítico: rojo, con brillo. */
+.sim-die-hit .sim-die-pip,
+.sim-die-crit .sim-die-pip,
+.sim-die-hit .sim-die-mark {
+  fill: #fff;
+}
+
 .sim-die-crit .sim-die-face {
-  fill: #c62828;
   stroke: #ffd27a;
 }
 
-.sim-die-crit .sim-die-pip {
-  fill: #fff4d6;
-}
-
 .sim-die-crit {
-  filter: drop-shadow(0 0 7px rgba(255, 120, 80, 0.85));
+  filter: drop-shadow(0 0 8px rgba(255, 210, 122, 0.95));
 }
 
 /* Fallo: apagado. */
